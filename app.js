@@ -766,8 +766,14 @@ BUILDERS.caca = function (level) {
   const data = generateWordSearch(level);
   const found = new Set();
   let firstPick = null;
+  const PASTEL = [
+    ["#ffd9e8", "#a4134f"], ["#d9f2e2", "#177a4c"], ["#dbeafe", "#2456a6"],
+    ["#fff0c9", "#946a00"], ["#eadcff", "#6a3fb5"], ["#ffe3d3", "#a64d14"],
+    ["#d3f4f0", "#0f7a72"], ["#ffd9d9", "#a61c1c"], ["#e6f4c9", "#5d7a14"],
+    ["#d9e2ff", "#33449e"],
+  ];
   const size = fitCellSize(data.size, 540, 16);
-  const grid = el("div", "grid");
+  const grid = el("div", "grid caca-grid");
   grid.style.gridTemplateColumns = `repeat(${data.size}, ${size}px)`;
   const cellEls = [];
   for (let r = 0; r < data.size; r++) {
@@ -776,7 +782,7 @@ BUILDERS.caca = function (level) {
       const cell = el("div", "cell", data.grid[r][c]);
       cell.style.width = cell.style.height = size + "px";
       cell.style.fontSize = Math.max(13, size * 0.5) + "px";
-      cell.addEventListener("click", () => pick(r, c));
+      cell.dataset.r = r; cell.dataset.c = c;
       cellEls[r].push(cell); grid.appendChild(cell);
     }
   }
@@ -800,25 +806,22 @@ BUILDERS.caca = function (level) {
     const len = Math.max(lenR, lenC) + 1;
     return Array.from({ length: len }, (_, i) => [a[0] + dr * i, a[1] + dc * i]);
   }
-  function pick(r, c) {
-    if (current.won) return;
-    if (!firstPick) {
-      firstPick = [r, c];
-      cellEls[r][c].classList.add("pick");
-      setMessage("Agora toque na última letra da palavra ✦");
-      return;
-    }
-    const cells = lineBetween(firstPick, [r, c]);
-    cellEls[firstPick[0]][firstPick[1]].classList.remove("pick");
-    const start = firstPick; firstPick = null;
-    if (!cells || cells.length < 2) { setMessage("Toque na primeira e na última letra, em linha reta ✿", "bad"); return; }
+  function confirmCells(cells) {
+    if (!cells || cells.length < 2) { setMessage("Arraste sobre a palavra, ou toque na primeira e na última letra ✿", "bad"); return; }
     const text = cells.map(([rr, cc]) => data.grid[rr][cc]).join("");
     const hit = data.placed.find((p) => !found.has(p.word) &&
       (p.word === text || p.word === [...text].reverse().join("")));
     if (hit) {
+      const [bg, fg] = PASTEL[found.size % PASTEL.length];
       found.add(hit.word);
-      hit.cells.forEach(([rr, cc]) => cellEls[rr][cc].classList.add("found"));
-      chipEls.get(hit.word).classList.add("found-chip");
+      hit.cells.forEach(([rr, cc]) => {
+        const cell = cellEls[rr][cc];
+        cell.classList.add("found");
+        cell.style.background = bg; cell.style.color = fg; cell.style.borderColor = fg;
+      });
+      const chip = chipEls.get(hit.word);
+      chip.classList.add("found-chip");
+      chip.style.background = bg; chip.style.color = fg; chip.style.borderColor = fg;
       setMessage(`Achou ${hit.word}! ★ Faltam ${data.placed.length - found.size}.`, "good");
       if (found.size === data.placed.length) winGame();
     } else {
@@ -826,8 +829,77 @@ BUILDERS.caca = function (level) {
       setTimeout(() => cells.forEach(([rr, cc]) => cellEls[rr][cc].classList.remove("wrong")), 700);
       setMessage(`"${text}" não está na lista… tenta outra! ♡`, "bad");
     }
-    void start;
   }
+  function pick(r, c) {
+    if (current.won) return;
+    if (!firstPick) {
+      firstPick = [r, c];
+      cellEls[r][c].classList.add("pick");
+      setMessage("Agora toque na última letra da palavra — ou arraste sobre ela ✦");
+      return;
+    }
+    const cells = lineBetween(firstPick, [r, c]);
+    cellEls[firstPick[0]][firstPick[1]].classList.remove("pick");
+    firstPick = null;
+    confirmCells(cells);
+  }
+  /* arrastar sobre as letras (dedo ou mouse), com a linha encaixando na direção */
+  let dragStart = null, dragCells = [];
+  function clearPreview() {
+    dragCells.forEach(([rr, cc]) => cellEls[rr][cc].classList.remove("pick"));
+    dragCells = [];
+  }
+  function snapLine(a, b) {
+    const dr = b[0] - a[0], dc = b[1] - a[1];
+    if (!dr && !dc) return [a];
+    const stepR = Math.sign(dr), stepC = Math.sign(dc);
+    const straight = lineBetween(a, b);
+    if (straight) return straight;
+    const len = Math.round(Math.max(Math.abs(dr), Math.abs(dc)));
+    const cells = [];
+    for (let i = 0; i <= len; i++) {
+      const rr = a[0] + stepR * i, cc = a[1] + stepC * i;
+      if (rr < 0 || cc < 0 || rr >= data.size || cc >= data.size) break;
+      cells.push([rr, cc]);
+    }
+    return cells;
+  }
+  function cellAt(x, y) {
+    const node = document.elementFromPoint(x, y);
+    if (!node || node.dataset.r === undefined) return null;
+    return [Number(node.dataset.r), Number(node.dataset.c)];
+  }
+  grid.addEventListener("pointerdown", (e) => {
+    if (current.won) return;
+    const at = cellAt(e.clientX, e.clientY);
+    if (!at) return;
+    e.preventDefault();
+    dragStart = at; dragCells = [at];
+    cellEls[at[0]][at[1]].classList.add("pick");
+    try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  grid.addEventListener("pointermove", (e) => {
+    if (!dragStart) return;
+    const at = cellAt(e.clientX, e.clientY);
+    if (!at) return;
+    clearPreview();
+    dragCells = snapLine(dragStart, at);
+    dragCells.forEach(([rr, cc]) => cellEls[rr][cc].classList.add("pick"));
+  });
+  function endDrag(e) {
+    if (!dragStart) return;
+    const cells = dragCells, start = dragStart;
+    dragStart = null; clearPreview();
+    if (cells.length >= 2) {
+      if (firstPick) { cellEls[firstPick[0]][firstPick[1]].classList.remove("pick"); firstPick = null; }
+      confirmCells(cells);
+    } else {
+      pick(start[0], start[1]); // toque simples: primeira/última letra
+    }
+    void e;
+  }
+  grid.addEventListener("pointerup", endDrag);
+  grid.addEventListener("pointercancel", () => { dragStart = null; clearPreview(); });
   current.api = {
     check() {
       const left = data.placed.length - found.size;
