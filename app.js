@@ -4,6 +4,14 @@
 /* ================= utilidades ================= */
 const rand = (n) => Math.floor(Math.random() * n);
 const choice = (arr) => arr[rand(arr.length)];
+const lastChoice = {};
+function choiceFresh(key, arr) {
+  if (arr.length < 2) return arr[0];
+  let item = choice(arr), guard = 0;
+  while (item === lastChoice[key] && guard++ < 12) item = choice(arr);
+  lastChoice[key] = item;
+  return item;
+}
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
@@ -50,6 +58,30 @@ const CROSS_BANK = [
   ["VIOLAO","Instrumento de cordas brasileiro"],["PIANO","Teclas brancas e pretas"],["FLAUTA","Instrumento de sopro fininho"],
   ["BIBLIOTECA","Casa cheia de livros"],["CINEMA","Tela gigante e pipoca"],["TEATRO","Palco, cortina e aplausos"],
   ["POESIA","Versos que rimam e emocionam"],["ROMANCE","História de amor (ou livro grosso)"],
+  ["AMIZADE","Laço de carinho entre amigos"],["FAMILIA","Quem mora no nosso coração"],
+  ["SAUDADE","Sentimento de quem sente falta"],["ALEGRIA","Vontade de sorrir e pular"],
+  ["CALMA","Tranquilidade, sem pressa"],["CORAGEM","Força para enfrentar o medo"],
+  ["SEGREDO","Aquilo que a gente guarda quietinho"],["MISTERIO","Enigma esperando solução"],
+  ["AVENTURA","Viagem cheia de surpresas"],["VIAGEM","Sair para conhecer lugares"],
+  ["MAPA","Desenho que mostra caminhos"],["BUSSOLA","Aponta sempre para o norte"],
+  ["FAROL","Luz que guia os navios"],["PONTE","Liga um lado ao outro do rio"],
+  ["CIDADE","Lugar de prédios e ruas"],["VILA","Povoado pequenininho"],
+  ["FAZENDA","Terra com plantação e animais"],["HORTA","Cantinho das verduras"],
+  ["VIOLETA","Florzinha roxa e delicada"],["GIRASSOL","Flor que segue o sol"],
+  ["MARGARIDA","Flor de pétalas brancas"],["ORQUIDEA","Flor elegante e exótica"],
+  ["BEIJAFLOR","Passarinho que beija flores"],["JOANINHA","Inseto vermelho de bolinhas"],
+  ["VAGALUME","Inseto que acende à noite"],["GRILO","Inseto que canta no mato"],
+  ["BALEIA","Gigante gentil do oceano"],["GOLFINHO","Mamífero marinho brincalhão"],
+  ["POLVO","Tem oito braços no mar"],["CARANGUEJO","Anda de lado na praia"],
+  ["PINGUIM","Ave que não voa e adora gelo"],["FLAMINGO","Ave rosa de pernas longas"],
+  ["COZINHA","Lugar de preparar comidas"],["QUARTO","Onde dormimos e sonhamos"],
+  ["SALA","Onde a família se reúne"],["VARANDA","Cantinho para ver a rua"],
+  ["TAPETE","Cobre o chão e esquenta os pés"],["ABAJUR","Luminária do criado-mudo"],
+  ["CANETA","Escreve com tinta"],["BORRACHA","Apaga o que o lápis fez"],
+  ["MOCHILA","Carrega os livros nas costas"],["GUARDA","Quem protege e vigia"],
+  ["CARTA","Mensagem escrita em papel"],["DIARIO","Caderno dos segredos do dia"],
+  ["FOTO","Imagem guardada de um momento"],["MEMORIA","Onde guardamos lembranças"],
+  ["FUTURO","O que ainda vai acontecer"],["PASSADO","O que já ficou para trás"],
 ];
 const SEARCH_THEMES = [
   { name: "Bichinhos", words: ["GATO","CACHORRO","COELHO","CORUJA","PANDA","TIGRE","LEAO","PEIXE","PASSARO","BORBOLETA","CAVALO","TARTARUGA"] },
@@ -57,12 +89,26 @@ const SEARCH_THEMES = [
   { name: "Céu e natureza", words: ["ESTRELA","LUA","NUVEM","CHUVA","ARCOIRIS","FLORESTA","MONTANHA","PRAIA","RIO","FLOR","JARDIM","COMETA"] },
   { name: "Era uma vez", words: ["CASTELO","PRINCESA","DRAGAO","FADA","MAGIA","COROA","SEREIA","TESOURO","PIRATA","REINO","FEITICO","VARINHA"] },
   { name: "Na escola", words: ["LIVRO","CADERNO","LAPIS","ESCOLA","MUSICA","DESENHO","LEITURA","HISTORIA","POESIA","TEATRO","CINEMA","DANCA"] },
+  { name: "Cores", words: ["ROSA","LILAS","AZUL","VERDE","AMARELO","LARANJA","VERMELHO","BRANCO","PRETO","DOURADO","PRATA","TURQUESA"] },
+  { name: "Viagem", words: ["MAPA","MALAS","AVIAO","TREM","NAVIO","HOTEL","PRAIA","CAMERA","PASSAPORTE","ROTEIRO","FAROL","PONTE"] },
+  { name: "Em casa", words: ["COZINHA","QUARTO","SALA","VARANDA","TAPETE","ABAJUR","JANELA","PORTA","ESPELHO","SOFA","MESA","CADEIRA"] },
+  { name: "Sentimentos", words: ["ALEGRIA","AMIZADE","SAUDADE","CALMA","CORAGEM","CARINHO","SONHO","ESPERANCA","GRATIDAO","TERNURA","CONFIANCA","PAZ"] },
+  { name: "Do mar", words: ["BALEIA","GOLFINHO","POLVO","PEIXE","SEREIA","CONCHA","AREIA","ONDA","CORAL","TARTARUGA","CARANGUEJO","ESTRELA"] },
+  { name: "Flores e jardim", words: ["VIOLETA","GIRASSOL","MARGARIDA","ORQUIDEA","ROSA","TULIPA","JARDIM","FOLHA","SEMENTE","BORBOLETA","JOANINHA","BEIJAFLOR"] },
+  { name: "Música", words: ["VIOLAO","PIANO","FLAUTA","TAMBOR","VIOLINO","CANCAO","MELODIA","RITMO","CORAL","PALCO","DANCA","FESTA"] },
+  { name: "Comidinhas", words: ["PIZZA","QUEIJO","BOLO","CAFE","SUCO","SALADA","SOPA","ARROZ","FEIJAO","TORRADA","PANQUECA","OMELETE"] },
 ];
 const CRYPTO_PHRASES = {
   facil: [
     "O GATO DORME NO SOFA", "A LUA BRILHA NO CEU", "EU AMO LER LIVROS",
     "O SOL NASCE CEDINHO", "FLORES NO JARDIM", "BOLO DE CHOCOLATE",
     "A ESTRELA CAIU DO CEU", "PATINHAS NA AREIA",
+    "O COELHO PULA NO CAMPO", "CHUVA LA FORA E CAFE AQUI",
+    "A BORBOLETA VOA LIVRE", "MEU LIVRO FAVORITO",
+    "O MAR ESTA CALMO HOJE", "FLORES AMARELAS NO VASO",
+    "A CORUJA VE A NOITE", "PIPOCA E FILME BOM",
+    "O TREM PASSA APITANDO", "BRILHA BRILHA ESTRELINHA",
+    "A FADA MORA NO JARDIM", "DOCE DE LEITE QUENTINHO",
   ],
   medio: [
     "QUEM TEM UM LIVRO NUNCA ESTA SOZINHO",
@@ -71,6 +117,16 @@ const CRYPTO_PHRASES = {
     "UM GATO QUE DORME SONHA COM ESTRELAS",
     "A LEITURA ABRE PORTAS PARA OUTROS MUNDOS",
     "PEQUENOS PASSOS TAMBEM LEVAM LONGE",
+    "CADA PAGINA GUARDA UM PEQUENO TESOURO",
+    "A AMIZADE FLORESCE ONDE HA CARINHO",
+    "QUEM PLANTA SONHOS COLHE ESTRELAS",
+    "O SILENCIO DA NOITE CONTA HISTORIAS",
+    "UM ABRACO APERTADO CURA QUASE TUDO",
+    "A CORAGEM COMECA COM UM PRIMEIRO PASSO",
+    "NAVEGAR E PRECISO SONHAR E ESSENCIAL",
+    "A BELEZA MORA NAS COISAS SIMPLES",
+    "TODO DIA E UMA PAGINA EM BRANCO",
+    "GUARDE O QUE TE FAZ SORRIR",
   ],
   dificil: [
     "A IMAGINACAO E A UNICA ARMA NA GUERRA CONTRA A REALIDADE",
@@ -78,6 +134,14 @@ const CRYPTO_PHRASES = {
     "O UNIVERSO INTEIRO CABE DENTRO DE UM CORACAO TRANQUILO",
     "ENTRE O SONHO E A VIGILIA MORA A POESIA DE CADA DIA",
     "A CURIOSIDADE E A MAIS BONITA FORMA DE CORAGEM",
+    "ENTRE O QUE FOMOS E O QUE SEREMOS MORA O AGORA",
+    "A MEMORIA E UM JARDIM QUE FLORESCE NO INVERNO",
+    "QUEM PROCURA A VERDADE ENCONTRA PRIMEIRO A SI MESMO",
+    "O TEMPO TECE COM FIOS INVISIVEIS A NOSSA HISTORIA",
+    "HA LUGARES QUE SO EXISTEM DENTRO DA GENTE",
+    "A ESPERANCA E A ULTIMA ESTRELA A SE APAGAR",
+    "LER E VIAJAR SEM SAIR DO LUGAR E VOLTAR OUTRO",
+    "O CORACAO CONHECE CAMINHOS QUE A RAZAO DESCONHECE",
   ],
 };
 
@@ -174,7 +238,7 @@ function generateWordSearch(level) {
     medio:   { size: 11, count: 8,  dirs: [[0,1],[1,0],[1,1],[1,-1]] },
     dificil: { size: 14, count: 11, dirs: [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]] },
   }[level];
-  const theme = choice(SEARCH_THEMES);
+  const theme = choiceFresh("caca-tema", SEARCH_THEMES);
   const words = shuffle(theme.words.filter((w) => w.length <= cfg.size))
     .sort((a, b) => b.length - a.length).slice(0, cfg.count);
   for (let attempt = 0; attempt < 80; attempt++) {
@@ -219,14 +283,23 @@ const NUMEREX_PATTERNS = {
   facil: [
     ["....", ".#.#", "....", "#.#."],
     ["...#", "....", "#.#.", "...."],
+    ["....", "#..#", "....", ".##."],
+    [".#..", "....", "..#.", "...."],
+    ["....", "..#.", ".#..", "...."],
   ],
   medio: [
     [".....", ".#.#.", ".....", ".#.#.", "....."],
     ["....#.", ".#....", "....#.", ".#....", "......"],
+    [".....", "#...#", ".....", ".#.#.", "....."],
+    ["..#..", ".....", "#...#", ".....", "..#.."],
+    [".....", ".###.", ".....", ".###.", "....."],
   ],
   dificil: [
     [".......", ".#.#.#.", ".......", ".#.#.#.", ".......", ".#.#.#.", "......."],
     ["......#", ".#.....", "....#..", "..#....", ".....#.", ".#.....", "#......"],
+    [".......", "#.....#", ".......", "...#...", ".......", "#.....#", "......."],
+    ["...#...", ".......", ".#...#.", ".......", ".#...#.", ".......", "...#..."],
+    [".......", ".#.#.#.", ".......", "#.....#", ".......", ".#.#.#.", "......."],
   ],
 };
 function slotsFromPattern(pattern) {
@@ -246,7 +319,7 @@ function slotsFromPattern(pattern) {
   return { rows, cols, slots };
 }
 function generateNumerex(level) {
-  const pattern = choice(NUMEREX_PATTERNS[level]);
+  const pattern = choiceFresh("numerex-" + level, NUMEREX_PATTERNS[level]);
   const { rows, cols, slots } = slotsFromPattern(pattern);
   for (let attempt = 0; attempt < 200; attempt++) {
     const digits = new Map();
@@ -333,7 +406,7 @@ const sudokuValidComplete = (g) => g.every((v) => v >= 1 && v <= 9) &&
 
 /* ================= Criptograma ================= */
 function generateCrypto(level) {
-  const phrase = stripAccents(choice(CRYPTO_PHRASES[level]));
+  const phrase = stripAccents(choiceFresh("cripto-" + level, CRYPTO_PHRASES[level]));
   const letters = [...new Set(phrase.replace(/[^A-Z]/g, ""))];
   const codes = shuffle([...Array(26).keys()].map((i) => i + 1)).slice(0, letters.length);
   const codeOf = {}; letters.forEach((ch, i) => { codeOf[ch] = codes[i]; });
