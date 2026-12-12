@@ -443,11 +443,48 @@ function generateSenha(level) {
   return { ...cfg, secret };
 }
 
+
+/* ================= Forca e Adivinha a Palavra ================= */
+const GUESS_WORDS = {
+  4: ["BOLA","CASA","MESA","PATO","RATO","SAPO","LOBO","URSO","FOCA","VACA","GALO","PERA","UVAS","BOLO","SUCO","CAFE","PIPA","REDE","VELA","FITA","LACO","ANEL","OURO","NEVE","GELO","FOGO","ILHA","LAGO","FLOR","ROSA","AZUL","ROXO","DOCE","AMOR","VIDA","ALMA","CEUS","MARE",],
+  5: ["LIVRO","GATOS","PRAIA","NOITE","TARDE","MANHA","FESTA","DANCA","CANTO","VERSO","PROSA","CONTO","FADAS","MAGIA","REINO","COROA","NAVIO","BARCO","CARRO","PONTE","TORRE","CAMPO","SERRA","NUVEM","CHUVA","BRISA","BOLOS","DOCES","CORES","LUZES","VOZES","MARES","VENTO","TERRA","FOLHA","PEDRA","AREIA","CORAL","PEIXE","TIGRE","PANDA",],
+  6: ["VIAGEM","CIDADE","BALEIA","QUARTO","TAPETE","ABAJUR","CANETA","DIARIO","FUTURO","JANELA","FLAUTA","CINEMA","TEATRO","POESIA","BANANA","PIPOCA","QUEIJO","SALADA","PANELA","COLHER","QUADRO",],
+};
+function guessBank(len) {
+  const fromCross = CROSS_BANK.map(([w]) => w).filter((w) => w.length === len);
+  return [...new Set([...fromCross, ...GUESS_WORDS[len].filter((w) => w.length === len)])];
+}
+function scoreGuess(secret, guess) {
+  const res = Array(secret.length).fill("absent");
+  const rest = {};
+  for (let i = 0; i < secret.length; i++) {
+    if (guess[i] === secret[i]) res[i] = "right";
+    else rest[secret[i]] = (rest[secret[i]] || 0) + 1;
+  }
+  for (let i = 0; i < secret.length; i++) {
+    if (res[i] === "right") continue;
+    if (rest[guess[i]] > 0) { res[i] = "present"; rest[guess[i]]--; }
+  }
+  return res;
+}
+function generateForca(level) {
+  const cfg = { facil: [4, 5], medio: [6, 7], dificil: [8, 99] }[level];
+  const pool = CROSS_BANK.filter(([w]) => w.length >= cfg[0] && w.length <= cfg[1]);
+  const [word, clue] = choiceFresh("forca-" + level, pool);
+  return { word, clue, maxErrors: 6 };
+}
+function generateAdivinha(level) {
+  const len = { facil: 4, medio: 5, dificil: 6 }[level];
+  const word = choiceFresh("adivinha-" + level, guessBank(len));
+  return { word, len, tries: 6 };
+}
+
 /* exporta a lógica pura para testes em Node */
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { CROSS_BANK, SEARCH_THEMES, CRYPTO_PHRASES, generateCrossGrid, numberSlots,
     slotCells, generateWordSearch, generateNumerex, slotsFromPattern, generateSudoku,
-    sudokuSolutions, sudokuValidComplete, generateCrypto, mastermindScore, generateSenha, stripAccents };
+    sudokuSolutions, sudokuValidComplete, generateCrypto, mastermindScore, generateSenha, stripAccents,
+    generateForca, generateAdivinha, scoreGuess, guessBank };
 }
 
 /* ================= progresso salvo no aparelho ================= */
@@ -536,6 +573,12 @@ const GAMES = {
   senha:     { icon: "★", name: "Senha Secreta", page: 28, color: "#d99a26",
                tagline: "Adivinhe o código de símbolos ou números",
                howto: "Monte sua sequência tocando nos símbolos (ou números, no outro modo) e aperte Enviar. ★ = item certo no lugar certo; ☆ = item certo no lugar errado." },
+  forca:     { icon: "⚑", name: "Forca", page: 32, color: "#c2517a",
+               tagline: "Adivinhe a palavra antes do gatinho se pendurar",
+               howto: "Toque nas letras para revelar a palavra escondida. Cada letra errada desenha um pedacinho do gatinho — são 6 erros até ele ficar pendurado!" },
+  adivinha:  { icon: "?", name: "Adivinha a Palavra", page: 36, color: "#7c3aed",
+               tagline: "4, 5 ou 6 letras: roxo é o lugar certinho",
+               howto: "Digite uma palavra e aperte Enviar. Roxo = letra certa no lugar certo. Lilás = a letra existe, mas está no lugar errado. Cinza = não tem essa letra. Você tem 6 tentativas!" },
 };
 
 /* ================= estado da tela ================= */
@@ -1555,6 +1598,196 @@ BUILDERS.senha = function (level) {
     },
   };
   paintAll();
+};
+
+
+/* ---------- Forca ---------- */
+BUILDERS.forca = function (level) {
+  const data = generateForca(level);
+  const used = new Set();
+  let errors = 0, over = false;
+  const board = el("div", "forca-board");
+  const draw = el("div", "forca-draw");
+  board.appendChild(draw);
+  const slots = el("div", "forca-slots");
+  board.appendChild(slots);
+  const status = el("p", "forca-status");
+  board.appendChild(status);
+  $("boardWrap").appendChild(board);
+  const cluePanel = el("div", "panel");
+  cluePanel.appendChild(el("h4", null, "Dica da palavra"));
+  const clueText = el("p", null, level === "facil" ? data.clue : "Toque em Diquinha para revelar a dica ✿");
+  cluePanel.appendChild(clueText);
+  $("side").appendChild(cluePanel);
+  const kbPanel = letterKeyboard((ch) => { if (ch) guess(ch); });
+  $("side").appendChild(kbPanel);
+  const keyBtns = {};
+  kbPanel.querySelectorAll(".key").forEach((b) => { if (b.textContent.length === 1) keyBtns[b.textContent] = b; });
+
+  function paintDraw() {
+    const parts = [
+      '<circle cx="150" cy="78" r="20" fill="#fff" stroke="#6b4fa1" stroke-width="3"/>'
+      + '<path d="M136 64 L132 48 L146 58 M164 64 L168 48 L154 58" fill="#fff" stroke="#6b4fa1" stroke-width="3" stroke-linejoin="round"/>'
+      + '<circle cx="143" cy="76" r="2.4" fill="#6b4fa1"/><circle cx="157" cy="76" r="2.4" fill="#6b4fa1"/>'
+      + '<path d="M146 86 Q150 89 154 86" fill="none" stroke="#6b4fa1" stroke-width="2.4" stroke-linecap="round"/>',
+      '<path d="M150 98 L150 140" stroke="#6b4fa1" stroke-width="4" stroke-linecap="round"/>',
+      '<path d="M150 112 L128 128" stroke="#6b4fa1" stroke-width="4" stroke-linecap="round"/>',
+      '<path d="M150 112 L172 128" stroke="#6b4fa1" stroke-width="4" stroke-linecap="round"/>',
+      '<path d="M150 140 L134 164" stroke="#6b4fa1" stroke-width="4" stroke-linecap="round"/>',
+      '<path d="M150 140 L166 164" stroke="#6b4fa1" stroke-width="4" stroke-linecap="round"/>'
+      + '<path d="M150 140 Q182 146 178 122" fill="none" stroke="#6b4fa1" stroke-width="3.4" stroke-linecap="round"/>',
+    ];
+    draw.innerHTML = '<svg viewBox="0 0 220 190" role="img" aria-label="Desenho da forca">'
+      + '<path d="M40 178 L110 178 M62 178 L62 22 L150 22 L150 58" fill="none" stroke="#9b7ede" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+      + parts.slice(0, errors).join("") + "</svg>";
+  }
+  function paint() {
+    paintDraw();
+    slots.innerHTML = "";
+    for (const ch of data.word) {
+      const shown = used.has(ch) || over;
+      slots.appendChild(el("span", "forca-slot" + (shown ? " shown" : ""), shown ? ch : ""));
+    }
+    status.textContent = over ? "" : `Erros: ${errors} de ${data.maxErrors} · faltam ${data.maxErrors - errors}`;
+    for (const [ch, b] of Object.entries(keyBtns)) {
+      b.disabled = used.has(ch) || over;
+      b.classList.toggle("key-right", used.has(ch) && data.word.includes(ch));
+      b.classList.toggle("key-wrong", used.has(ch) && !data.word.includes(ch));
+    }
+  }
+  function guess(ch) {
+    if (over || current.won || used.has(ch)) return;
+    used.add(ch);
+    if (!data.word.includes(ch)) {
+      errors++;
+      setMessage(`Não tem ${ch}… o gatinho ganhou um pedacinho.`, "bad");
+    } else {
+      setMessage(`Tem ${ch}! ✦`, "good");
+    }
+    if ([...data.word].every((c) => used.has(c))) {
+      over = true; paint();
+      winGame(`Você salvou o gatinho e descobriu: ${data.word} ♡`);
+      return;
+    }
+    if (errors >= data.maxErrors) {
+      over = true; paint();
+      loseGame("O gatinho ficou pendurado! A palavra era:", data.word);
+      return;
+    }
+    paint();
+  }
+  current.api = {
+    check() {
+      const left = [...new Set(data.word)].filter((c) => !used.has(c)).length;
+      setMessage(`Faltam ${left} letra(s) diferente(s) e restam ${data.maxErrors - errors} erro(s). ♡`);
+    },
+    hint() {
+      if (clueText.textContent !== data.clue) {
+        clueText.textContent = data.clue;
+        setMessage("Diquinha revelada no painel ♡");
+        return;
+      }
+      const rest = [...new Set(data.word)].filter((c) => !used.has(c));
+      if (rest.length) { setMessage(`Diquinha: tem a letra ${choice(rest)} ✦`); }
+    },
+    key(ch) { if (/^[A-Z]$/.test(ch)) guess(ch); },
+    erase() { setMessage("Na forca não dá para apagar a letra chutada ♡"); },
+  };
+  paint();
+};
+
+/* ---------- Adivinha a Palavra ---------- */
+BUILDERS.adivinha = function (level) {
+  const data = generateAdivinha(level);
+  const rows = [];
+  let currentGuess = "", over = false;
+  const board = el("div", "adivinha-board");
+  const grid = el("div", "adivinha-grid");
+  board.appendChild(grid);
+  const legend = el("div", "adivinha-legend");
+  legend.innerHTML = '<span><i class="sw sw-right"></i> lugar certo</span>'
+    + '<span><i class="sw sw-present"></i> letra fora do lugar</span>'
+    + '<span><i class="sw sw-absent"></i> não tem</span>';
+  board.appendChild(legend);
+  const sendBtn = el("button", "btn btn-primary", "Enviar palavra ★");
+  sendBtn.type = "button";
+  sendBtn.style.cssText = "display:block;margin:14px auto 4px";
+  board.appendChild(sendBtn);
+  $("boardWrap").appendChild(board);
+  const kbPanel = letterKeyboard((ch) => typeKey(ch));
+  $("side").appendChild(kbPanel);
+  const keyBtns = {};
+  kbPanel.querySelectorAll(".key").forEach((b) => { if (b.textContent.length === 1) keyBtns[b.textContent] = b; });
+  const keyState = {};
+
+  function paint() {
+    grid.innerHTML = "";
+    for (let r = 0; r < data.tries; r++) {
+      const row = el("div", "adivinha-row");
+      const done = rows[r];
+      for (let c = 0; c < data.len; c++) {
+        let cls = "adivinha-cell", text = "";
+        if (done) { text = done.guess[c]; cls += " " + done.score[c]; }
+        else if (r === rows.length && !over) { text = currentGuess[c] || ""; if (text) cls += " filled"; }
+        row.appendChild(el("span", cls, text));
+      }
+      grid.appendChild(row);
+    }
+    for (const [ch, b] of Object.entries(keyBtns)) {
+      b.className = "key" + (keyState[ch] ? " key-" + keyState[ch] : "");
+    }
+    sendBtn.disabled = over;
+  }
+  function typeKey(ch) {
+    if (over || current.won) return;
+    if (!ch) { currentGuess = currentGuess.slice(0, -1); paint(); return; }
+    if (currentGuess.length >= data.len) return;
+    currentGuess += ch; paint();
+  }
+  function submit() {
+    if (over || current.won) return;
+    if (currentGuess.length < data.len) {
+      setMessage(`A palavra tem ${data.len} letras — faltam ${data.len - currentGuess.length}. ♡`, "bad");
+      return;
+    }
+    const guess = currentGuess;
+    const score = scoreGuess(data.word, guess);
+    rows.push({ guess, score });
+    score.forEach((st, i) => {
+      const ch = guess[i], prev = keyState[ch];
+      if (st === "right" || (st === "present" && prev !== "right") || !prev) keyState[ch] = st;
+    });
+    currentGuess = "";
+    if (guess === data.word) {
+      over = true; paint();
+      winGame(`Você adivinhou ${data.word} em ${rows.length} tentativa(s)! ★♡`);
+      return;
+    }
+    if (rows.length >= data.tries) {
+      over = true; paint();
+      loseGame("Acabaram as tentativas! A palavra era:", data.word);
+      return;
+    }
+    const rights = score.filter((x) => x === "right").length;
+    const presents = score.filter((x) => x === "present").length;
+    setMessage(`${rights} no lugar certinho (roxo) · ${presents} fora do lugar (lilás). Restam ${data.tries - rows.length}.`,
+               rights ? "good" : "");
+    paint();
+  }
+  sendBtn.addEventListener("click", submit);
+  current.api = {
+    check: submit,
+    hint() {
+      const unknown = [...data.word].map((c, i) => [c, i])
+        .filter(([c]) => keyState[c] !== "right");
+      if (!unknown.length) return;
+      const [ch, i] = choice(unknown);
+      setMessage(`Diquinha: a posição ${i + 1} é a letra ${ch} ♡`);
+    },
+    key(ch) { if (/^[A-Z]$/.test(ch)) typeKey(ch); else if (ch === "") typeKey(""); },
+    erase() { typeKey(""); },
+  };
+  paint();
 };
 
 /* ================= ligação da interface ================= */
