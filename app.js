@@ -19,8 +19,8 @@ function shuffle(arr) {
 }
 const stripAccents = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
 const fmtTime = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-const LEVELS = ["facil", "medio", "dificil"];
-const LEVEL_LABEL = { facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+const LEVELS = ["mfacil", "facil", "medio", "dificil", "expert"];
+const LEVEL_LABEL = { mfacil: "Muito Fácil", facil: "Fácil", medio: "Médio", dificil: "Difícil", expert: "Expert" };
 
 /* ================= bancos de palavras ================= */
 /* [resposta sem acento, dica] */
@@ -99,6 +99,11 @@ const SEARCH_THEMES = [
   { name: "Comidinhas", words: ["PIZZA","QUEIJO","BOLO","CAFE","SUCO","SALADA","SOPA","ARROZ","FEIJAO","TORRADA","PANQUECA","OMELETE"] },
 ];
 const CRYPTO_PHRASES = {
+  mfacil: [
+    "O GATO MIA", "A LUA E LINDA", "EU AMO BOLO", "O SOL BRILHA",
+    "FLOR ROSA", "MEU LIVRO", "A FADA VOA", "DOCE DE UVA",
+    "O MAR AZUL", "PATINHA FOFA",
+  ],
   facil: [
     "O GATO DORME NO SOFA", "A LUA BRILHA NO CEU", "EU AMO LER LIVROS",
     "O SOL NASCE CEDINHO", "FLORES NO JARDIM", "BOLO DE CHOCOLATE",
@@ -142,6 +147,14 @@ const CRYPTO_PHRASES = {
     "A ESPERANCA E A ULTIMA ESTRELA A SE APAGAR",
     "LER E VIAJAR SEM SAIR DO LUGAR E VOLTAR OUTRO",
     "O CORACAO CONHECE CAMINHOS QUE A RAZAO DESCONHECE",
+  ],
+  expert: [
+    "A LINGUAGEM E A CASA DO SER E NELA HABITA O HOMEM",
+    "ENTRE O INSTANTE E A ETERNIDADE FLORESCE A CONSCIENCIA",
+    "QUEM ATRAVESSA O DESERTO APRENDE A ESCUTAR O VENTO",
+    "A ARTE DE VIVER CONSISTE EM TRANSFORMAR O ACASO EM DESTINO",
+    "NO LABIRINTO DA MEMORIA CADA ESQUINA GUARDA UM ENIGMA",
+    "O UNIVERSO NAO TEM OBRIGACAO DE FAZER SENTIDO PARA NOS",
   ],
 };
 
@@ -234,9 +247,11 @@ const slotCells = (s) => Array.from({ length: s.answer.length }, (_, i) =>
 /* ================= caça-palavras ================= */
 function generateWordSearch(level) {
   const cfg = {
+    mfacil:  { size: 7,  count: 4,  dirs: [[0,1],[1,0]] },
     facil:   { size: 8,  count: 5,  dirs: [[0,1],[1,0]] },
     medio:   { size: 11, count: 8,  dirs: [[0,1],[1,0],[1,1],[1,-1]] },
     dificil: { size: 14, count: 11, dirs: [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]] },
+    expert:  { size: 16, count: 14, dirs: [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]] },
   }[level];
   const theme = choiceFresh("caca-tema", SEARCH_THEMES);
   const words = shuffle(theme.words.filter((w) => w.length <= cfg.size))
@@ -280,6 +295,11 @@ function generateWordSearch(level) {
 
 /* ================= Numerex (grade de números) ================= */
 const NUMEREX_PATTERNS = {
+  mfacil: [
+    ["...", ".#.", "..."],
+    ["..#", "...", "#.."],
+    ["...", "#.#", "..."],
+  ],
   facil: [
     ["....", ".#.#", "....", "#.#."],
     ["...#", "....", "#.#.", "...."],
@@ -300,6 +320,11 @@ const NUMEREX_PATTERNS = {
     [".......", "#.....#", ".......", "...#...", ".......", "#.....#", "......."],
     ["...#...", ".......", ".#...#.", ".......", ".#...#.", ".......", "...#..."],
     [".......", ".#.#.#.", ".......", "#.....#", ".......", ".#.#.#.", "......."],
+  ],
+  expert: [
+    ["........", ".#.#.#.#", "........", "#.#.#.#.", "........", ".#.#.#.#", "........", "#.#.#.#."],
+    ["...#....", "........", ".#....#.", "........", "....#...", "........", ".#....#.", "........"],
+    ["........", "#......#", "........", "...##...", "........", "#......#", "........", ".#....#."],
   ],
 };
 function slotsFromPattern(pattern) {
@@ -363,7 +388,7 @@ function sudokuSolutions(grid, limit) {
   return { count, first };
 }
 function generateSudoku(level) {
-  const removeTarget = { facil: 36, medio: 47, dificil: 55 }[level];
+  const removeTarget = { mfacil: 28, facil: 36, medio: 47, dificil: 55, expert: 60 }[level];
   const full = new Array(81).fill(0);
   (function fill(i) {
     if (i === 81) return true;
@@ -410,7 +435,7 @@ function generateCrypto(level) {
   const letters = [...new Set(phrase.replace(/[^A-Z]/g, ""))];
   const codes = shuffle([...Array(26).keys()].map((i) => i + 1)).slice(0, letters.length);
   const codeOf = {}; letters.forEach((ch, i) => { codeOf[ch] = codes[i]; });
-  const giveCount = { facil: Math.ceil(letters.length / 3), medio: 2, dificil: 0 }[level];
+  const giveCount = { mfacil: Math.ceil(letters.length / 2), facil: Math.ceil(letters.length / 3), medio: 2, dificil: 0, expert: 0 }[level];
   const given = shuffle(letters).slice(0, giveCount);
   return { phrase, codeOf, given };
 }
@@ -435,9 +460,11 @@ function mastermindScore(secret, guess) {
 }
 function generateSenha(level) {
   const cfg = {
+    mfacil:  { pegs: 3, colors: 5, tries: 14 },
     facil:   { pegs: 4, colors: 6, tries: 12 },
     medio:   { pegs: 4, colors: 7, tries: 10 },
     dificil: { pegs: 5, colors: 8, tries: 10 },
+    expert:  { pegs: 6, colors: 8, tries: 10 },
   }[level];
   const secret = Array.from({ length: cfg.pegs }, () => rand(cfg.colors));
   return { ...cfg, secret };
@@ -446,8 +473,10 @@ function generateSenha(level) {
 
 /* ================= Forca e Adivinha a Palavra ================= */
 const GUESS_WORDS = {
+  3: ["SOL","LUA","MAR","RIO","CEU","UVA","OVO","PAO","MAE","PAI","CHA","MEL","SAL","COR","LUZ","PAZ","ASA","AVO","TIA","TIO","REI","LEI","VOZ","VEZ","MES","ANO","DIA","SOM","TOM","FIM","RUA","MAO","PES","BEM","BOM","DOM","SIM","NAO","MAS","ELA","ELE","NOS","SER","TER","VER","DAR","LER","RIR"],
   4: ["BOLA","CASA","MESA","PATO","RATO","SAPO","LOBO","URSO","FOCA","VACA","GALO","PERA","UVAS","BOLO","SUCO","CAFE","PIPA","REDE","VELA","FITA","LACO","ANEL","OURO","NEVE","GELO","FOGO","ILHA","LAGO","FLOR","ROSA","AZUL","ROXO","DOCE","AMOR","VIDA","ALMA","CEUS","MARE",],
   5: ["LIVRO","GATOS","PRAIA","NOITE","TARDE","MANHA","FESTA","DANCA","CANTO","VERSO","PROSA","CONTO","FADAS","MAGIA","REINO","COROA","NAVIO","BARCO","CARRO","PONTE","TORRE","CAMPO","SERRA","NUVEM","CHUVA","BRISA","BOLOS","DOCES","CORES","LUZES","VOZES","MARES","VENTO","TERRA","FOLHA","PEDRA","AREIA","CORAL","PEIXE","TIGRE","PANDA",],
+  7: ["ESTRELA","CORACAO","MORANGO","CASTELO","TESOURO","CADERNO","TESOURA","INVERNO","PLANETA","GALAXIA","PASSARO","ABACAXI","SORVETE","ESPELHO","RELOGIO","ROMANCE","AMIZADE","FAMILIA","SAUDADE","ALEGRIA","CORAGEM","SEGREDO","BUSSOLA","FAZENDA","VIOLETA","COZINHA","VARANDA","MOCHILA","MEMORIA","PASSADO","GUARDAS","PINGUIM"],
   6: ["VIAGEM","CIDADE","BALEIA","QUARTO","TAPETE","ABAJUR","CANETA","DIARIO","FUTURO","JANELA","FLAUTA","CINEMA","TEATRO","POESIA","BANANA","PIPOCA","QUEIJO","SALADA","PANELA","COLHER","QUADRO",],
 };
 function guessBank(len) {
@@ -468,13 +497,13 @@ function scoreGuess(secret, guess) {
   return res;
 }
 function generateForca(level) {
-  const cfg = { facil: [4, 5], medio: [6, 7], dificil: [8, 99] }[level];
+  const cfg = { mfacil: [3, 4], facil: [4, 5], medio: [6, 7], dificil: [8, 99], expert: [9, 99] }[level];
   const pool = CROSS_BANK.filter(([w]) => w.length >= cfg[0] && w.length <= cfg[1]);
   const [word, clue] = choiceFresh("forca-" + level, pool);
-  return { word, clue, maxErrors: 6 };
+  return { word, clue, maxErrors: { mfacil: 6, facil: 6, medio: 6, dificil: 6, expert: 5 }[level] };
 }
 function generateAdivinha(level) {
-  const len = { facil: 4, medio: 5, dificil: 6 }[level];
+  const len = { mfacil: 3, facil: 4, medio: 5, dificil: 6, expert: 7 }[level];
   const word = choiceFresh("adivinha-" + level, guessBank(len));
   return { word, len, tries: 6 };
 }
@@ -577,7 +606,7 @@ const GAMES = {
                tagline: "Adivinhe a palavra antes do gatinho se pendurar",
                howto: "Toque nas letras para revelar a palavra escondida. Cada letra errada desenha um pedacinho do gatinho — são 6 erros até ele ficar pendurado!" },
   adivinha:  { icon: "?", name: "Adivinha a Palavra", page: 36, color: "#7c3aed",
-               tagline: "4, 5 ou 6 letras: roxo é o lugar certinho",
+               tagline: "De 3 a 7 letras: roxo é o lugar certinho",
                howto: "Digite uma palavra e aperte Enviar. Roxo = letra certa no lugar certo. Lilás = a letra existe, mas está no lugar errado. Cinza = não tem essa letra. Você tem 6 tentativas!" },
 };
 
@@ -585,7 +614,7 @@ const GAMES = {
 const $ = (id) => document.getElementById(id);
 let current = null; // {game, level, seconds, timerId, won, api:{check,hint,erase}}
 const lastLevel = {}; // nível lembrado por jogo durante a sessão
-const LEVEL_SYMBOL = { facil: "♡", medio: "★", dificil: "✦" };
+const LEVEL_SYMBOL = { mfacil: "☀", facil: "♡", medio: "★", dificil: "✦", expert: "♛" };
 function setMessage(text, kind) {
   const m = $("message"); m.textContent = text || "";
   m.className = "message" + (kind ? " " + kind : "");
@@ -754,9 +783,11 @@ const BUILDERS = {};
 /* ---------- Palavra Cruzada ---------- */
 BUILDERS.cruzada = function (level) {
   const cfg = {
+    mfacil:  { target: 4,  minLen: 3, maxLen: 5, maxSize: 8 },
     facil:   { target: 6,  minLen: 3, maxLen: 6, maxSize: 9 },
     medio:   { target: 9,  minLen: 3, maxLen: 8, maxSize: 11 },
     dificil: { target: 12, minLen: 4, maxLen: 9, maxSize: 13 },
+    expert:  { target: 14, minLen: 4, maxLen: 10, maxSize: 14 },
   }[level];
   const data = generateCrossGrid(CROSS_BANK, cfg);
   const starts = numberSlots(data.slots);
@@ -1045,7 +1076,7 @@ function buildFitGame(data, level, opts) {
   const starts = numberSlots(data.slots);
   const placed = new Map();       // slot -> item encaixado
   const givenCells = new Set();   // casinhas já reveladas
-  const givenRatio = { facil: 0.3, medio: 0.18, dificil: 0.08 }[level];
+  const givenRatio = { mfacil: 0.45, facil: 0.3, medio: 0.18, dificil: 0.08, expert: 0.03 }[level];
   const allKeys = [...data.cells.keys()];
   shuffle(allKeys).slice(0, Math.floor(allKeys.length * givenRatio))
     .forEach((k) => givenCells.add(k));
@@ -1218,9 +1249,11 @@ BUILDERS.numerex = function (level) {
 };
 BUILDERS.letrex = function (level) {
   const cfg = {
+    mfacil:  { target: 4,  minLen: 3, maxLen: 5, maxSize: 8 },
     facil:   { target: 6,  minLen: 3, maxLen: 6, maxSize: 9 },
     medio:   { target: 9,  minLen: 3, maxLen: 8, maxSize: 11 },
     dificil: { target: 12, minLen: 4, maxLen: 9, maxSize: 13 },
+    expert:  { target: 14, minLen: 4, maxLen: 10, maxSize: 14 },
   }[level];
   const data = generateCrossGrid(CROSS_BANK, cfg);
   buildFitGame(data, level, {
@@ -1616,7 +1649,7 @@ BUILDERS.forca = function (level) {
   $("boardWrap").appendChild(board);
   const cluePanel = el("div", "panel");
   cluePanel.appendChild(el("h4", null, "Dica da palavra"));
-  const clueText = el("p", null, level === "facil" ? data.clue : "Toque em Diquinha para revelar a dica ✿");
+  const clueText = el("p", null, (level === "mfacil" || level === "facil") ? data.clue : "Toque em Diquinha para revelar a dica ✿");
   cluePanel.appendChild(clueText);
   $("side").appendChild(cluePanel);
   const kbPanel = letterKeyboard((ch) => { if (ch) guess(ch); });
