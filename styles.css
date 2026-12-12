@@ -275,3 +275,15 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 .key.key-present{background:#d9c8ff!important;color:#4c1d95;border-color:#b79ced}
 .key.key-absent{background:#e8e4ee!important;color:#8a8296;opacity:.65}
 @media (max-width:480px){.adivinha-cell{width:46px;height:46px;font-size:1.4rem}.forca-slot{width:28px;height:38px}}
+
+/* Escada de Palavras */
+.escada-board{text-align:center}
+.escada-goal{font-weight:800;color:var(--ink-soft);margin-bottom:12px}
+.escada-goal strong{color:#2f9e6e;font-family:"Baloo 2",sans-serif;font-size:1.25rem;letter-spacing:.08em}
+.escada-chain{display:flex;flex-direction:column;gap:5px;align-items:center;margin-bottom:14px}
+.escada-step{display:flex;gap:5px;align-items:center}
+.escada-num{width:22px;color:var(--ink-soft);font-weight:800;font-size:.85rem;text-align:right;margin-right:2px}
+.escada-letter{width:40px;height:40px;border-radius:10px;background:var(--lilac-100,#efe7fb);display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",sans-serif;font-size:1.3rem;font-weight:800;color:var(--lilac-700)}
+.escada-step.current .escada-letter{background:#dff5ea;color:#0d7a4a;box-shadow:inset 0 0 0 2px #2fae72}
+.escada-letter.changed{background:#7c3aed!important;color:#fff!important}
+.escada-input{justify-content:center}

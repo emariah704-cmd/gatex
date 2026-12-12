@@ -508,12 +508,70 @@ function generateAdivinha(level) {
   return { word, len, tries: 6 };
 }
 
+
+/* ================= Escada de Palavras ================= */
+const ESCADA_WORDS = "CASA CAMA CAPA CARA CATA CAIA SAIA RAIO GATO PATO RATO MATO JATO FATO BOLA COLA MOLA SOLA ROLA VELA BELA TELA SELA PELA DELA NELA MESA ROSA FLOR FRIO TRIO BOLO SOLO ROLO SUCO SECO CAFE PIPA REDE PEDE SEDE MEDE CEDE FITA RITA OURO NEVE DEVE GELO PELO SELO ZELO FOGO JOGO ILHA MAGO PAGO VAGO AZUL ROXO DOCE DOZE AMOR AMAR VIDA ALMA MARE PARE FADA NADA CADA TREM MALA SALA FALA CALA BALA VALA GALA RALA TALA DAMA FAMA LAMA MAMA RAMA SAMA TAMA MAPA PAPA RAPA TAPA MARA PARA RARA SARA TARA VARA DATA FATA GATA LATA MATA NATA PATA RATA TATA VATA CEIA MEIA TEIA VEIA COPO TOPO COCO MOCO POCO SOCO TOCO DADO LADO NADO FACA MACA RACA TACA VACA DEDO MEDO CEDO BOCA TOCA AULA NOTA TEMA LOJA VILA MOTO SOFA FOTO PENA CENA BICO FICO MICO PICO RICO TICO BOTA COTA GOTA JOTA MOTA ROTA BOTE MOTE NOTE POTE ROTE CANO DANO MANO PANO CIMA MIMA PIMA RIMA CINO DINO FINO MINO NINO PINO RINO SINO TINO VINO SOPA CORA DORA FORA GORA HORA MORA CUBO DICA FICA MICA PICA RICA TICA DONA MONA RONA DOSE POSE ROSE FIGO MIGO RIGO FILA MILA PILA GALO MALO PALO RALO SALO TALO VALO GELA MELA GEMA LEMA MEMA PEMA REMA SEMA GIRA MIRA PIRA TIRA VIRA GIRO MIRO PIRO TIRO VIRO GOMA ROMA TOMA JACA LACA PACA SACA JALA LALA NALA PALA JAMA NAMA PAMA VAMA JARA LARA NARA JATA SATA LATO NATO TATO POGO ROGO TOGO JONA TACO MANA PEGA PITA MODO TODO TOPA POSA MOVA NOVA NOVO MUAR PUAR RUAR SUAR TUAR RUBO SUBO TUBO SUCA MUDO NUDO PUDO RUDO SUDO TUDO SUGA SUGO MULA NULA PULA RULA SULA TULA MUNA NUNA PUNA RUNA SUNA TUNA MUTA NUTA PUTA RUTA SUTA TUTA MUTO NUTO PUTO RUTO SUTO TUTO MUVA NUVA PUVA RUVA SUVA TUVA".split(" ");
+function escadaNeighbors(word, bank) {
+  const out = [];
+  for (let i = 0; i < word.length; i++)
+    for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+      const next = word.slice(0, i) + ch + word.slice(i + 1);
+      if (next !== word && bank.has(next)) out.push(next);
+    }
+  return out;
+}
+function escadaPath(from, to, bank) {
+  if (from === to) return [from];
+  const prev = new Map([[from, null]]);
+  const queue = [from];
+  while (queue.length) {
+    const cur = queue.shift();
+    for (const next of escadaNeighbors(cur, bank)) {
+      if (prev.has(next)) continue;
+      prev.set(next, cur);
+      if (next === to) {
+        const path = [to];
+        let p = cur;
+        while (p) { path.unshift(p); p = prev.get(p); }
+        return path;
+      }
+      queue.push(next);
+    }
+  }
+  return null;
+}
+function generateEscada(level) {
+  const bank = new Set([...ESCADA_WORDS, ...guessBank(4)]);
+  const distRange = { mfacil: [2, 3], facil: [3, 4], medio: [4, 5], dificil: [5, 7], expert: [7, 12] }[level];
+  const common = guessBank(4);
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const start = choiceFresh("escada-" + level, common);
+    const dist = new Map([[start, 0]]);
+    const queue = [start];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const next of escadaNeighbors(cur, bank)) {
+        if (dist.has(next)) continue;
+        dist.set(next, dist.get(cur) + 1);
+        queue.push(next);
+      }
+    }
+    const targets = [...dist.entries()]
+      .filter(([w, d]) => d >= distRange[0] && d <= distRange[1] && common.includes(w))
+      .map(([w]) => w);
+    if (!targets.length) continue;
+    const target = choice(targets);
+    return { start, target, par: dist.get(target), bank };
+  }
+  return { start: "GATO", target: "RATO", par: 2, bank };
+}
+
 /* exporta a lógica pura para testes em Node */
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { CROSS_BANK, SEARCH_THEMES, CRYPTO_PHRASES, generateCrossGrid, numberSlots,
     slotCells, generateWordSearch, generateNumerex, slotsFromPattern, generateSudoku,
     sudokuSolutions, sudokuValidComplete, generateCrypto, mastermindScore, generateSenha, stripAccents,
-    generateForca, generateAdivinha, scoreGuess, guessBank };
+    generateForca, generateAdivinha, scoreGuess, guessBank, generateEscada, escadaPath };
 }
 
 /* ================= progresso salvo no aparelho ================= */
@@ -608,6 +666,9 @@ const GAMES = {
   adivinha:  { icon: "?", name: "Adivinha a Palavra", page: 36, color: "#7c3aed",
                tagline: "De 3 a 7 letras: roxo é o lugar certinho",
                howto: "Digite uma palavra e aperte Enviar. Roxo = letra certa no lugar certo. Lilás = a letra existe, mas está no lugar errado. Cinza = não tem essa letra. Você tem 6 tentativas!" },
+  escada:    { icon: "↗", name: "Escada de Palavras", page: 40, color: "#2f9e6e",
+               tagline: "Troque uma letra por vez até chegar lá",
+               howto: "Comece na primeira palavra e chegue na palavra-alvo trocando só uma letra por vez — cada degrau precisa ser uma palavra de verdade. Ex.: GATO → PATO → RATO." },
 };
 
 /* ================= estado da tela ================= */
@@ -1816,6 +1877,106 @@ BUILDERS.adivinha = function (level) {
       if (!unknown.length) return;
       const [ch, i] = choice(unknown);
       setMessage(`Diquinha: a posição ${i + 1} é a letra ${ch} ♡`);
+    },
+    key(ch) { if (/^[A-Z]$/.test(ch)) typeKey(ch); else if (ch === "") typeKey(""); },
+    erase() { typeKey(""); },
+  };
+  paint();
+};
+
+
+/* ---------- Escada de Palavras ---------- */
+BUILDERS.escada = function (level) {
+  const data = generateEscada(level);
+  const chain = [data.start];
+  let typing = "", over = false;
+  const board = el("div", "escada-board");
+  const goal = el("div", "escada-goal");
+  goal.innerHTML = `Chegue em <strong>${data.target}</strong> · caminho curtinho: ${data.par} troca(s)`;
+  board.appendChild(goal);
+  const chainEl = el("div", "escada-chain");
+  board.appendChild(chainEl);
+  const inputRow = el("div", "adivinha-row escada-input");
+  board.appendChild(inputRow);
+  const sendBtn = el("button", "btn btn-primary", "Subir um degrau ↗");
+  sendBtn.type = "button";
+  sendBtn.style.cssText = "display:block;margin:14px auto 4px";
+  board.appendChild(sendBtn);
+  const undoBtn = el("button", "btn", "↩ Desfazer degrau");
+  undoBtn.type = "button";
+  undoBtn.style.cssText = "display:block;margin:6px auto 0";
+  board.appendChild(undoBtn);
+  $("boardWrap").appendChild(board);
+  const kbPanel = letterKeyboard((ch) => typeKey(ch));
+  $("side").appendChild(kbPanel);
+
+  function paint() {
+    chainEl.innerHTML = "";
+    chain.forEach((word, i) => {
+      const row = el("div", "escada-step" + (i === chain.length - 1 ? " current" : ""));
+      row.innerHTML = `<span class="escada-num">${i}</span>` +
+        [...word].map((ch, j) => {
+          const changed = i > 0 && chain[i - 1][j] !== ch;
+          return `<span class="escada-letter${changed ? " changed" : ""}">${ch}</span>`;
+        }).join("");
+      chainEl.appendChild(row);
+    });
+    inputRow.innerHTML = "";
+    for (let i = 0; i < 4; i++)
+      inputRow.appendChild(el("span", "adivinha-cell" + (typing[i] ? " filled" : ""), typing[i] || ""));
+    sendBtn.disabled = over;
+    undoBtn.disabled = over || chain.length <= 1;
+  }
+  function typeKey(ch) {
+    if (over || current.won) return;
+    if (!ch) { typing = typing.slice(0, -1); paint(); return; }
+    if (typing.length >= 4) return;
+    typing += ch; paint();
+  }
+  function submit() {
+    if (over || current.won) return;
+    const word = typing;
+    const cur = chain[chain.length - 1];
+    if (word.length < 4) { setMessage("Digite a palavra inteira, com 4 letras ♡", "bad"); return; }
+    const diffs = [...word].filter((ch, i) => ch !== cur[i]).length;
+    if (diffs !== 1) {
+      setMessage(diffs === 0 ? "Essa é a mesma palavra — troque uma letrinha ✿"
+                             : `Você trocou ${diffs} letras; pode trocar só uma por vez ♡`, "bad");
+      return;
+    }
+    if (!data.bank.has(word)) {
+      setMessage(`"${word}" não está no nosso dicionário… tenta outra palavra ♡`, "bad");
+      return;
+    }
+    if (chain.includes(word)) { setMessage("Você já passou por essa palavra ✿", "bad"); return; }
+    chain.push(word); typing = "";
+    if (word === data.target) {
+      over = true; paint();
+      const steps = chain.length - 1;
+      winGame(steps <= data.par
+        ? `Você chegou em ${data.target} no caminho mais curtinho: ${steps} troca(s)! ↗★`
+        : `Você chegou em ${data.target} em ${steps} trocas (o curtinho era ${data.par}). ↗♡`);
+      return;
+    }
+    const rest = escadaPath(word, data.target, data.bank);
+    setMessage(rest ? `Boa! Faltam pelo menos ${rest.length - 1} troca(s) até ${data.target}. ↗`
+                    : "Hmm, desse degrau não dá para chegar — desfaz e tenta outro ♡",
+               rest ? "good" : "bad");
+    paint();
+  }
+  sendBtn.addEventListener("click", submit);
+  undoBtn.addEventListener("click", () => {
+    if (over || chain.length <= 1) return;
+    chain.pop(); typing = ""; paint();
+    setMessage("Degrau desfeito ♡");
+  });
+  current.api = {
+    check: submit,
+    hint() {
+      const cur = chain[chain.length - 1];
+      const path = escadaPath(cur, data.target, data.bank);
+      if (!path || path.length < 2) { setMessage("Desfaz um degrau e tenta outro caminho ♡"); return; }
+      setMessage(`Diquinha: o próximo degrau pode ser ${path[1]} ↗`);
     },
     key(ch) { if (/^[A-Z]$/.test(ch)) typeKey(ch); else if (ch === "") typeKey(""); },
     erase() { typeKey(""); },
