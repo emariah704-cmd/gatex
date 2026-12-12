@@ -1,0 +1,1346 @@
+"use strict";
+/* Gatex — passatempos lilás, sem servidor: tudo roda e salva no aparelho. */
+
+/* ================= utilidades ================= */
+const rand = (n) => Math.floor(Math.random() * n);
+const choice = (arr) => arr[rand(arr.length)];
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const stripAccents = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+const fmtTime = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const LEVELS = ["facil", "medio", "dificil"];
+const LEVEL_LABEL = { facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+
+/* ================= bancos de palavras ================= */
+/* [resposta sem acento, dica] */
+const CROSS_BANK = [
+  ["GATO","Bichinho que mia e adora um colo"],["LUA","Brilha no céu à noite"],["SOL","Estrela que ilumina o dia"],
+  ["MAR","Onde as ondas quebram na areia"],["FLOR","Parte colorida e perfumada da planta"],["LIVRO","Tem páginas e conta histórias"],
+  ["ESTRELA","Pontinho brilhante no céu noturno"],["CORACAO","Bate no peito e guarda o amor"],["BOLO","Doce de aniversário com velinhas"],
+  ["CAFE","Bebida quentinha da manhã"],["CHUVA","Cai das nuvens e molha a rua"],["NUVEM","Flutua no céu, branquinha"],
+  ["ARCOIRIS","Arco colorido depois da chuva"],["BORBOLETA","Inseto de asas coloridas"],["CHOCOLATE","Doce feito de cacau"],
+  ["MORANGO","Frutinha vermelha com sementinhas"],["BANANA","Fruta amarela que o macaco adora"],["MACA","Fruta da Branca de Neve"],
+  ["UVA","Frutinha do cacho, vira suco e vinho"],["PERA","Fruta verde em formato de gota"],["LIMAO","Fruta azedinha, ótima na limonada"],
+  ["PRAIA","Areia, sol e mar"],["RIO","Água doce que corre até o mar"],["MONTANHA","Elevação bem alta da terra"],
+  ["FLORESTA","Muitas árvores juntas"],["JARDIM","Lugar de flores e plantinhas"],["CASTELO","Casa de reis, rainhas e princesas"],
+  ["COROA","Vai na cabeça da realeza"],["MAGIA","Poder de varinhas e feitiços"],["FADA","Serzinho mágico com asas"],
+  ["DRAGAO","Criatura que cospe fogo"],["SEREIA","Metade mulher, metade peixe"],["TESOURO","Ouro escondido dos piratas"],
+  ["PIRATA","Navega pelos mares atrás de ouro"],["NAVIO","Embarcação grande do oceano"],["TREM","Anda nos trilhos fazendo piuí"],
+  ["AVIAO","Voa levando passageiros"],["BICICLETA","Tem duas rodas e pedais"],["ESCOLA","Lugar de aprender e fazer amigos"],
+  ["LAPIS","Escreve e pode ser apagado"],["CADERNO","Onde anotamos as lições"],["TESOURA","Corta papel e tecido"],
+  ["MUSICA","Combinação de sons e melodias"],["DANCA","Mexer o corpo no ritmo"],["FESTA","Comemoração com bolo e balões"],
+  ["BALAO","Enche de ar e flutua na festa"],["PRESENTE","Caixinha de surpresa no aniversário"],["ABRACO","Aperto carinhoso entre pessoas"],
+  ["BEIJO","Carinho com os lábios"],["SONHO","O que vemos dormindo (ou desejamos)"],["NOITE","Quando o céu escurece"],
+  ["AMANHECER","Quando o sol nasce"],["CREPUSCULO","Céu colorido no fim da tarde"],["INVERNO","Estação do frio e do chocolate quente"],
+  ["VERAO","Estação do calor e da praia"],["OUTONO","Estação das folhas caindo"],["PRIMAVERA","Estação das flores"],
+  ["NEVE","Branquinha e gelada, cai no inverno"],["GELO","Água congelada"],["FOGO","Chama que aquece e ilumina"],
+  ["VENTO","Ar que sopra e balança as árvores"],["TERRA","Planeta onde moramos"],["CEU","Onde ficam as nuvens e as estrelas"],
+  ["PLANETA","A Terra é um deles"],["COMETA","Risca o céu com sua cauda brilhante"],["GALAXIA","Conjunto enorme de estrelas"],
+  ["CACHORRO","Melhor amigo de quatro patas"],["PASSARO","Animal de penas que voa"],["PEIXE","Nada e respira debaixo d'água"],
+  ["COELHO","Orelhudo que adora cenoura"],["CAVALO","Animal que galopa e relincha"],["LEAO","Rei da selva, de juba grande"],
+  ["TIGRE","Felino listrado de laranja e preto"],["PANDA","Ursinho preto e branco que come bambu"],["CORUJA","Ave noturna de olhos grandes"],
+  ["ABACAXI","Fruta com coroa de folhas"],["MELANCIA","Fruta grande, verde por fora e vermelha por dentro"],
+  ["PIZZA","Redonda, com queijo derretido"],["SORVETE","Gelado e cremoso, em casquinha"],["PIPOCA","Milho estourado do cinema"],
+  ["BRIGADEIRO","Docinho brasileiro de chocolate"],["PUDIM","Sobremesa com calda de caramelo"],["QUEIJO","Companheiro do pão de manhã"],
+  ["JANELA","Por onde entra luz e vento em casa"],["PORTA","Abre e fecha para entrar"],["ESPELHO","Mostra nosso reflexo"],
+  ["RELOGIO","Marca as horas"],["CHAVE","Abre a fechadura"],["GUARDACHUVA","Protege da chuva"],
+  ["VIOLAO","Instrumento de cordas brasileiro"],["PIANO","Teclas brancas e pretas"],["FLAUTA","Instrumento de sopro fininho"],
+  ["BIBLIOTECA","Casa cheia de livros"],["CINEMA","Tela gigante e pipoca"],["TEATRO","Palco, cortina e aplausos"],
+  ["POESIA","Versos que rimam e emocionam"],["ROMANCE","História de amor (ou livro grosso)"],
+];
+const SEARCH_THEMES = [
+  { name: "Bichinhos", words: ["GATO","CACHORRO","COELHO","CORUJA","PANDA","TIGRE","LEAO","PEIXE","PASSARO","BORBOLETA","CAVALO","TARTARUGA"] },
+  { name: "Doces e frutas", words: ["MORANGO","BANANA","CHOCOLATE","BRIGADEIRO","SORVETE","PIPOCA","MELANCIA","ABACAXI","UVA","PERA","LIMAO","PUDIM"] },
+  { name: "Céu e natureza", words: ["ESTRELA","LUA","NUVEM","CHUVA","ARCOIRIS","FLORESTA","MONTANHA","PRAIA","RIO","FLOR","JARDIM","COMETA"] },
+  { name: "Era uma vez", words: ["CASTELO","PRINCESA","DRAGAO","FADA","MAGIA","COROA","SEREIA","TESOURO","PIRATA","REINO","FEITICO","VARINHA"] },
+  { name: "Na escola", words: ["LIVRO","CADERNO","LAPIS","ESCOLA","MUSICA","DESENHO","LEITURA","HISTORIA","POESIA","TEATRO","CINEMA","DANCA"] },
+];
+const CRYPTO_PHRASES = {
+  facil: [
+    "O GATO DORME NO SOFA", "A LUA BRILHA NO CEU", "EU AMO LER LIVROS",
+    "O SOL NASCE CEDINHO", "FLORES NO JARDIM", "BOLO DE CHOCOLATE",
+    "A ESTRELA CAIU DO CEU", "PATINHAS NA AREIA",
+  ],
+  medio: [
+    "QUEM TEM UM LIVRO NUNCA ESTA SOZINHO",
+    "A PACIENCIA E A CHAVE DE TODOS OS ENIGMAS",
+    "DEPOIS DA CHUVA SEMPRE VEM O ARCO IRIS",
+    "UM GATO QUE DORME SONHA COM ESTRELAS",
+    "A LEITURA ABRE PORTAS PARA OUTROS MUNDOS",
+    "PEQUENOS PASSOS TAMBEM LEVAM LONGE",
+  ],
+  dificil: [
+    "A IMAGINACAO E A UNICA ARMA NA GUERRA CONTRA A REALIDADE",
+    "QUEM NAO LE VIVE APENAS UMA VIDA QUEM LE VIVE MIL",
+    "O UNIVERSO INTEIRO CABE DENTRO DE UM CORACAO TRANQUILO",
+    "ENTRE O SONHO E A VIGILIA MORA A POESIA DE CADA DIA",
+    "A CURIOSIDADE E A MAIS BONITA FORMA DE CORAGEM",
+  ],
+};
+
+/* ================= gerador de grade cruzada =================
+   Coloca palavras se cruzando (como palavra cruzada / Letrex).
+   Retorna {rows, cols, cells:Map "r,c"->letra, slots:[{dir,r,c,answer,clue}]} */
+function generateCrossGrid(bank, opts) {
+  const { target, minLen, maxLen, maxSize } = opts;
+  const pool = bank.filter(([w]) => w.length >= minLen && w.length <= maxLen);
+  let best = null;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const words = shuffle(pool);
+    const placed = [];           // {word, clue, r, c, dir}
+    const grid = new Map();      // "r,c" -> letra
+    const key = (r, c) => r + "," + c;
+    let bMinR = 0, bMaxR = 0, bMinC = 0, bMaxC = 0;
+    const canPlace = (word, r, c, dir) => {
+      const dr = dir === "V" ? 1 : 0, dc = dir === "H" ? 1 : 0;
+      // mantém a grade dentro do tamanho máximo (senão o difícil estoura)
+      const endR = r + dr * (word.length - 1), endC = c + dc * (word.length - 1);
+      if (Math.max(bMaxR, endR) - Math.min(bMinR, r) + 1 > maxSize) return false;
+      if (Math.max(bMaxC, endC) - Math.min(bMinC, c) + 1 > maxSize) return false;
+      if (grid.has(key(r - dr, c - dc)) || grid.has(key(r + dr * word.length, c + dc * word.length))) return false;
+      let crosses = 0;
+      for (let i = 0; i < word.length; i++) {
+        const rr = r + dr * i, cc = c + dc * i, cur = grid.get(key(rr, cc));
+        if (cur) { if (cur !== word[i]) return false; crosses++; }
+        else {
+          // vizinhos perpendiculares não podem criar palavras coladas
+          if (grid.has(key(rr + dc, cc + dr)) || grid.has(key(rr - dc, cc - dr))) return false;
+        }
+      }
+      return crosses > 0;
+    };
+    const place = (word, clue, r, c, dir) => {
+      const dr = dir === "V" ? 1 : 0, dc = dir === "H" ? 1 : 0;
+      for (let i = 0; i < word.length; i++) grid.set(key(r + dr * i, c + dc * i), word[i]);
+      bMinR = Math.min(bMinR, r); bMaxR = Math.max(bMaxR, r + dr * (word.length - 1));
+      bMinC = Math.min(bMinC, c); bMaxC = Math.max(bMaxC, c + dc * (word.length - 1));
+      placed.push({ word, clue, r, c, dir });
+    };
+    const first = words.find(([w]) => w.length >= 4) || words[0];
+    place(first[0], first[1], 0, 0, "H");
+    for (const [word, clue] of words) {
+      if (placed.length >= target) break;
+      if (placed.some((p) => p.word === word)) continue;
+      const spots = [];
+      for (let i = 0; i < word.length; i++) {
+        for (const [k, ch] of grid) {
+          if (ch !== word[i]) continue;
+          const [r, c] = k.split(",").map(Number);
+          if (canPlace(word, r - i, c, "V")) spots.push([r - i, c, "V"]);
+          if (canPlace(word, r, c - i, "H")) spots.push([r, c - i, "H"]);
+        }
+      }
+      if (spots.length) { const [r, c, dir] = choice(spots); place(word, clue, r, c, dir); }
+    }
+    if (placed.length < 3) continue;
+    let minR = 1e9, maxR = -1e9, minC = 1e9, maxC = -1e9;
+    for (const k of grid.keys()) {
+      const [r, c] = k.split(",").map(Number);
+      minR = Math.min(minR, r); maxR = Math.max(maxR, r); minC = Math.min(minC, c); maxC = Math.max(maxC, c);
+    }
+    const rows = maxR - minR + 1, cols = maxC - minC + 1;
+    if (rows > maxSize || cols > maxSize) continue;
+    const cells = new Map();
+    for (const [k, ch] of grid) { const [r, c] = k.split(",").map(Number); cells.set((r - minR) + "," + (c - minC), ch); }
+    const slots = placed.map((p) => ({ dir: p.dir, r: p.r - minR, c: p.c - minC, answer: p.word, clue: p.clue }));
+    const result = { rows, cols, cells, slots };
+    if (!best || slots.length > best.slots.length) best = result;
+    if (slots.length >= target) break;
+  }
+  if (!best && target > 5) return generateCrossGrid(bank, { ...opts, target: target - 2 });
+  return best;
+}
+function numberSlots(slots) {
+  const starts = new Map();
+  for (const s of slots) {
+    const k = s.r + "," + s.c;
+    if (!starts.has(k)) starts.set(k, { r: s.r, c: s.c });
+  }
+  [...starts.values()].sort((a, b) => a.r - b.r || a.c - b.c)
+    .forEach((p, i) => { p.n = i + 1; });
+  for (const s of slots) s.n = starts.get(s.r + "," + s.c).n;
+  return starts;
+}
+const slotCells = (s) => Array.from({ length: s.answer.length }, (_, i) =>
+  [s.r + (s.dir === "V" ? i : 0), s.c + (s.dir === "H" ? i : 0)]);
+
+/* ================= caça-palavras ================= */
+function generateWordSearch(level) {
+  const cfg = {
+    facil:   { size: 8,  count: 5,  dirs: [[0,1],[1,0]] },
+    medio:   { size: 11, count: 8,  dirs: [[0,1],[1,0],[1,1],[1,-1]] },
+    dificil: { size: 14, count: 11, dirs: [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]] },
+  }[level];
+  const theme = choice(SEARCH_THEMES);
+  const words = shuffle(theme.words.filter((w) => w.length <= cfg.size))
+    .sort((a, b) => b.length - a.length).slice(0, cfg.count);
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const grid = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(""));
+    const placed = [];
+    let ok = true;
+    for (const word of words) {
+      let done = false;
+      for (let t = 0; t < 300 && !done; t++) {
+        const [dr, dc] = choice(cfg.dirs);
+        const r = rand(cfg.size), c = rand(cfg.size);
+        const er = r + dr * (word.length - 1), ec = c + dc * (word.length - 1);
+        if (er < 0 || er >= cfg.size || ec < 0 || ec >= cfg.size) continue;
+        let fits = true;
+        for (let i = 0; i < word.length; i++) {
+          const cur = grid[r + dr * i][c + dc * i];
+          if (cur && cur !== word[i]) { fits = false; break; }
+        }
+        if (!fits) continue;
+        const cells = [];
+        for (let i = 0; i < word.length; i++) {
+          grid[r + dr * i][c + dc * i] = word[i];
+          cells.push([r + dr * i, c + dc * i]);
+        }
+        placed.push({ word, cells });
+        done = true;
+      }
+      if (!done) { ok = false; break; }
+    }
+    if (!ok) continue;
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (let r = 0; r < cfg.size; r++)
+      for (let c = 0; c < cfg.size; c++)
+        if (!grid[r][c]) grid[r][c] = letters[rand(26)];
+    return { size: cfg.size, grid, placed, theme: theme.name };
+  }
+  return null;
+}
+
+/* ================= Numerex (grade de números) ================= */
+const NUMEREX_PATTERNS = {
+  facil: [
+    ["....", ".#.#", "....", "#.#."],
+    ["...#", "....", "#.#.", "...."],
+  ],
+  medio: [
+    [".....", ".#.#.", ".....", ".#.#.", "....."],
+    ["....#.", ".#....", "....#.", ".#....", "......"],
+  ],
+  dificil: [
+    [".......", ".#.#.#.", ".......", ".#.#.#.", ".......", ".#.#.#.", "......."],
+    ["......#", ".#.....", "....#..", "..#....", ".....#.", ".#.....", "#......"],
+  ],
+};
+function slotsFromPattern(pattern) {
+  const rows = pattern.length, cols = pattern[0].length, slots = [];
+  const open = (r, c) => r >= 0 && r < rows && c >= 0 && c < cols && pattern[r][c] === ".";
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (!open(r, c)) continue;
+    if (!open(r, c - 1) && open(r, c + 1)) {
+      let len = 0; while (open(r, c + len)) len++;
+      if (len >= 2) slots.push({ dir: "H", r, c, len });
+    }
+    if (!open(r - 1, c) && open(r + 1, c)) {
+      let len = 0; while (open(r + len, c)) len++;
+      if (len >= 2) slots.push({ dir: "V", r, c, len });
+    }
+  }
+  return { rows, cols, slots };
+}
+function generateNumerex(level) {
+  const pattern = choice(NUMEREX_PATTERNS[level]);
+  const { rows, cols, slots } = slotsFromPattern(pattern);
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const digits = new Map();
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+      if (pattern[r][c] === ".") digits.set(r + "," + c, String(rand(10)));
+    const answers = slots.map((s) => {
+      s.answer = Array.from({ length: s.len }, (_, i) =>
+        digits.get((s.r + (s.dir === "V" ? i : 0)) + "," + (s.c + (s.dir === "H" ? i : 0)))).join("");
+      return s.answer;
+    });
+    if (answers.some((a) => a[0] === "0")) continue;
+    if (new Set(answers).size !== answers.length) continue;
+    const cells = new Map(digits);
+    return { rows, cols, cells, slots: slots.map((s) => ({ ...s })), pattern };
+  }
+  return null;
+}
+
+/* ================= Sudoku ================= */
+function sudokuSolutions(grid, limit) {
+  const g = grid.slice(); let count = 0; let first = null;
+  const candidates = (i) => {
+    const r = Math.floor(i / 9), c = i % 9, used = new Set();
+    for (let k = 0; k < 9; k++) { used.add(g[r * 9 + k]); used.add(g[k * 9 + c]); }
+    const br = r - (r % 3), bc = c - (c % 3);
+    for (let dr = 0; dr < 3; dr++) for (let dc = 0; dc < 3; dc++) used.add(g[(br + dr) * 9 + bc + dc]);
+    return [1,2,3,4,5,6,7,8,9].filter((n) => !used.has(n));
+  };
+  (function solve() {
+    if (count >= limit) return;
+    let bestI = -1, bestC = null;
+    for (let i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      const cand = candidates(i);
+      if (!cand.length) return;
+      if (!bestC || cand.length < bestC.length) { bestI = i; bestC = cand; if (cand.length === 1) break; }
+    }
+    if (bestI === -1) { count++; if (!first) first = g.slice(); return; }
+    for (const n of bestC) { g[bestI] = n; solve(); g[bestI] = 0; if (count >= limit) return; }
+  })();
+  return { count, first };
+}
+function generateSudoku(level) {
+  const removeTarget = { facil: 36, medio: 47, dificil: 55 }[level];
+  const full = new Array(81).fill(0);
+  (function fill(i) {
+    if (i === 81) return true;
+    if (full[i]) return fill(i + 1);
+    for (const n of shuffle([1,2,3,4,5,6,7,8,9])) {
+      const r = Math.floor(i / 9), c = i % 9; let ok = true;
+      for (let k = 0; k < 9 && ok; k++)
+        if (full[r * 9 + k] === n || full[k * 9 + c] === n) ok = false;
+      const br = r - (r % 3), bc = c - (c % 3);
+      for (let dr = 0; dr < 3 && ok; dr++) for (let dc = 0; dc < 3 && ok; dc++)
+        if (full[(br + dr) * 9 + bc + dc] === n) ok = false;
+      if (!ok) continue;
+      full[i] = n; if (fill(i + 1)) return true; full[i] = 0;
+    }
+    return false;
+  })(0);
+  const puzzle = full.slice();
+  let removed = 0;
+  for (const i of shuffle([...Array(81).keys()])) {
+    if (removed >= removeTarget) break;
+    const backup = puzzle[i]; puzzle[i] = 0;
+    if (sudokuSolutions(puzzle, 2).count !== 1) puzzle[i] = backup;
+    else removed++;
+  }
+  return { puzzle, solution: full, givens: puzzle.map((v) => v !== 0) };
+}
+const sudokuValidComplete = (g) => g.every((v) => v >= 1 && v <= 9) &&
+  sudokuSolutions(g.map((v) => v), 1).count === 1 &&
+  (() => { // confere linhas/colunas/blocos sem repetir
+    for (let u = 0; u < 9; u++) {
+      const row = new Set(), col = new Set(), box = new Set();
+      for (let k = 0; k < 9; k++) {
+        row.add(g[u * 9 + k]); col.add(g[k * 9 + u]);
+        box.add(g[(Math.floor(u / 3) * 3 + Math.floor(k / 3)) * 9 + (u % 3) * 3 + (k % 3)]);
+      }
+      if (row.size < 9 || col.size < 9 || box.size < 9) return false;
+    }
+    return true;
+  })();
+
+/* ================= Criptograma ================= */
+function generateCrypto(level) {
+  const phrase = stripAccents(choice(CRYPTO_PHRASES[level]));
+  const letters = [...new Set(phrase.replace(/[^A-Z]/g, ""))];
+  const codes = shuffle([...Array(26).keys()].map((i) => i + 1)).slice(0, letters.length);
+  const codeOf = {}; letters.forEach((ch, i) => { codeOf[ch] = codes[i]; });
+  const giveCount = { facil: Math.ceil(letters.length / 3), medio: 2, dificil: 0 }[level];
+  const given = shuffle(letters).slice(0, giveCount);
+  return { phrase, codeOf, given };
+}
+
+/* ================= Senha Secreta ================= */
+const PEG_COLORS = [
+  { name: "Rosa",   css: "#ef7fae", symbol: "♥" },
+  { name: "Lilás",  css: "#9b7ede", symbol: "✦" },
+  { name: "Azul",   css: "#5aa9e6", symbol: "●" },
+  { name: "Verde",  css: "#4fbf8f", symbol: "▲" },
+  { name: "Amarelo",css: "#f6c453", symbol: "★" },
+  { name: "Laranja",css: "#f2994a", symbol: "◆" },
+  { name: "Vermelho",css:"#e05a6b", symbol: "■" },
+  { name: "Turquesa",css:"#38b8b2", symbol: "✿" },
+];
+function mastermindScore(secret, guess) {
+  let exact = 0; const sRest = [], gRest = [];
+  secret.forEach((s, i) => { if (s === guess[i]) exact++; else { sRest.push(s); gRest.push(guess[i]); } });
+  let colorOnly = 0;
+  for (const g of gRest) { const i = sRest.indexOf(g); if (i >= 0) { colorOnly++; sRest.splice(i, 1); } }
+  return { exact, colorOnly };
+}
+function generateSenha(level) {
+  const cfg = {
+    facil:   { pegs: 4, colors: 6, tries: 12 },
+    medio:   { pegs: 4, colors: 7, tries: 10 },
+    dificil: { pegs: 5, colors: 8, tries: 10 },
+  }[level];
+  const secret = Array.from({ length: cfg.pegs }, () => rand(cfg.colors));
+  return { ...cfg, secret };
+}
+
+/* exporta a lógica pura para testes em Node */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { CROSS_BANK, SEARCH_THEMES, CRYPTO_PHRASES, generateCrossGrid, numberSlots,
+    slotCells, generateWordSearch, generateNumerex, slotsFromPattern, generateSudoku,
+    sudokuSolutions, sudokuValidComplete, generateCrypto, mastermindScore, generateSenha, stripAccents };
+}
+
+/* ================= progresso salvo no aparelho ================= */
+const STORE_KEY = "gatexProgressoV1";
+let progress = {};
+function emptyProgress() {
+  const p = {};
+  for (const g of Object.keys(GAMES)) { p[g] = {}; for (const l of LEVELS) p[g][l] = { wins: 0, best: null }; }
+  return p;
+}
+function mergeProgress(a, b) {
+  const out = emptyProgress();
+  for (const src of [a, b]) {
+    if (!src) continue;
+    for (const g of Object.keys(out)) for (const l of LEVELS) {
+      const s = src[g] && src[g][l]; if (!s) continue;
+      out[g][l].wins = Math.max(out[g][l].wins, s.wins | 0);
+      if (s.best != null) out[g][l].best = out[g][l].best == null ? s.best : Math.min(out[g][l].best, s.best);
+    }
+  }
+  return out;
+}
+function idbBackup(save) {
+  try {
+    const req = indexedDB.open("gatex", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction("kv", save ? "readwrite" : "readonly");
+      const store = tx.objectStore("kv");
+      if (save) store.put(JSON.stringify(progress), "progresso");
+      else {
+        const get = store.get("progresso");
+        get.onsuccess = () => {
+          try {
+            const fromIdb = get.result ? JSON.parse(get.result) : null;
+            const before = JSON.stringify(progress);
+            progress = mergeProgress(progress, fromIdb);
+            if (JSON.stringify(progress) !== before) { saveProgress(); renderHome(); }
+          } catch (e) { /* reserva é opcional */ }
+        };
+      }
+      tx.oncomplete = () => db.close();
+    };
+  } catch (e) { /* sem IndexedDB, segue só com localStorage */ }
+}
+function loadProgress() {
+  let local = null;
+  try { local = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { local = null; }
+  progress = mergeProgress(local, null);
+  idbBackup(false);
+}
+function saveProgress() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch (e) { /* modo privado etc. */ }
+  idbBackup(true);
+}
+function recordWin(game, level, seconds) {
+  const slot = progress[game][level];
+  slot.wins += 1;
+  const isBest = slot.best == null || seconds < slot.best;
+  if (isBest) slot.best = seconds;
+  saveProgress();
+  return isBest;
+}
+
+/* ================= catálogo de jogos ================= */
+const GAMES = {
+  cruzada:   { icon: "✏️", name: "Palavra Cruzada", desc: "Complete as palavras com as dicas, como nas revistas de papel.",
+               howto: "Toque numa casinha, leia a dica e toque nas letras. Toque de novo na mesma casinha para mudar a direção (→ ou ↓)." },
+  caca:      { icon: "🔍", name: "Caça-Palavras", desc: "Encontre as palavras escondidas no meio das letras.",
+               howto: "Toque na primeira letra da palavra e depois na última. Vale na horizontal, vertical e — nos níveis maiores — na diagonal e de trás para frente!" },
+  numerex:   { icon: "🔢", name: "Numerex", desc: "Encaixe cada número da lista na grade, cruzando linhas e colunas.",
+               howto: "Toque numa fileira da grade (toque de novo para virar a direção) e depois toque no número da lista para encaixar. Cada número é usado uma única vez." },
+  letrex:    { icon: "🔤", name: "Letrex", desc: "Encaixe cada palavra da lista na grade, cruzando as letras.",
+               howto: "Toque numa fileira da grade (toque de novo para virar a direção) e depois toque na palavra da lista para encaixar. As letras que se cruzam precisam combinar!" },
+  sudoku:    { icon: "🧩", name: "Sudoku", desc: "Números de 1 a 9 sem repetir na linha, coluna e quadradinho.",
+               howto: "Toque numa casinha e depois no número. Use o modo ✎ Notas para anotar candidatos pequenininhos." },
+  cripto:    { icon: "🕵️", name: "Criptograma", desc: "Decifre a frase secreta: cada número é uma letra.",
+               howto: "Toque numa casinha e depois na letra do teclado. Todas as casinhas com o mesmo número ganham a mesma letra!" },
+  senha:     { icon: "⭐", name: "Senha Secreta", desc: "Descubra a sequência de cores escondida do gatinho.",
+               howto: "Monte sua sequência tocando nas cores e aperte Enviar. ★ = cor certa no lugar certo; ☆ = cor certa no lugar errado." },
+};
+
+/* ================= estado da tela ================= */
+const $ = (id) => document.getElementById(id);
+let current = null; // {game, level, seconds, timerId, won, api:{check,hint}}
+function setMessage(text, kind) {
+  const m = $("message"); m.textContent = text || "";
+  m.className = "message" + (kind ? " " + kind : "");
+}
+function startTimer() {
+  stopTimer();
+  current.seconds = 0; $("timer").textContent = "⏱ 0:00";
+  current.timerId = setInterval(() => {
+    current.seconds++;
+    $("timer").textContent = "⏱ " + fmtTime(current.seconds);
+  }, 1000);
+}
+function stopTimer() { if (current && current.timerId) { clearInterval(current.timerId); current.timerId = null; } }
+
+function renderHome() {
+  const totalWins = Object.values(progress).reduce((acc, g) =>
+    acc + LEVELS.reduce((a, l) => a + g[l].wins, 0), 0);
+  const seals = Object.values(progress).reduce((acc, g) =>
+    acc + LEVELS.filter((l) => g[l].wins > 0).length, 0);
+  $("coverStats").innerHTML =
+    `<span class="stat-pill">🏆 ${totalWins} ${totalWins === 1 ? "vitória" : "vitórias"}</span>` +
+    `<span class="stat-pill">⭐ ${seals} de 21 selinhos de nível</span>` +
+    `<span class="stat-pill">🐾 7 jogos · 3 níveis cada</span>`;
+  $("gameGrid").innerHTML = Object.entries(GAMES).map(([id, g]) => {
+    const badges = LEVELS.map((l) => {
+      const s = progress[id][l];
+      return s.wins > 0
+        ? `<span class="badge won" title="Melhor tempo: ${fmtTime(s.best)}">★ ${LEVEL_LABEL[l]} · ${s.wins}× · ${fmtTime(s.best)}</span>`
+        : `<span class="badge">${LEVEL_LABEL[l]}</span>`;
+    }).join("");
+    return `<button type="button" class="game-card" data-game="${id}">
+      <span class="corner-paw" aria-hidden="true">🐾</span>
+      <span class="icon" aria-hidden="true">${g.icon}</span>
+      <h3>${g.name}</h3><p>${g.desc}</p>
+      <span class="badges">${badges}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".game-card").forEach((card) =>
+    card.addEventListener("click", () => openGame(card.dataset.game, "facil")));
+}
+
+function openGame(game, level) {
+  $("home").classList.add("hidden");
+  $("gameScreen").classList.remove("hidden");
+  $("masthead").classList.add("hidden");
+  window.scrollTo(0, 0);
+  startGame(game, level);
+}
+function goHome() {
+  stopTimer(); current = null;
+  $("gameScreen").classList.add("hidden");
+  $("home").classList.remove("hidden");
+  $("masthead").classList.remove("hidden");
+  $("winOverlay").classList.add("hidden");
+  renderHome();
+  window.scrollTo(0, 0);
+}
+function startGame(game, level) {
+  stopTimer();
+  current = { game, level, seconds: 0, timerId: null, won: false, api: null };
+  $("gameTitle").textContent = GAMES[game].icon + " " + GAMES[game].name;
+  $("gameSub").textContent = "Nível " + LEVEL_LABEL[level];
+  $("howto").textContent = GAMES[game].howto;
+  document.querySelectorAll(".level-btn").forEach((b) =>
+    b.classList.toggle("active", b.dataset.level === level));
+  setMessage("");
+  $("boardWrap").innerHTML = ""; $("side").innerHTML = "";
+  BUILDERS[game](level);
+  startTimer();
+}
+function winGame(extraText) {
+  if (!current || current.won) return;
+  current.won = true; stopTimer();
+  const isBest = recordWin(current.game, current.level, current.seconds);
+  $("winText").textContent = extraText ||
+    `Você venceu ${GAMES[current.game].name} no nível ${LEVEL_LABEL[current.level]}. O gatinho está orgulhoso! 🐾`;
+  $("winTime").textContent = `⏱ Tempo: ${fmtTime(current.seconds)}` +
+    (isBest ? " · novo recorde! 🏆" : ` · seu recorde: ${fmtTime(progress[current.game][current.level].best)}`);
+  $("winOverlay").classList.remove("hidden");
+  launchConfetti();
+}
+
+/* confete lilás/rosa/dourado */
+function launchConfetti() {
+  const canvas = $("confetti"), ctx = canvas.getContext("2d");
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  const colors = ["#9b7ede", "#cdb2f5", "#f2a7c3", "#f6c453", "#ffffff"];
+  const pieces = Array.from({ length: 130 }, () => ({
+    x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.5,
+    w: 6 + Math.random() * 7, h: 8 + Math.random() * 8,
+    vy: 2 + Math.random() * 3, vx: -1.2 + Math.random() * 2.4,
+    rot: Math.random() * Math.PI, vr: -0.1 + Math.random() * 0.2,
+    color: choice(colors), star: Math.random() < 0.25,
+  }));
+  const t0 = performance.now();
+  (function frame(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of pieces) {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+      if (p.star) { ctx.font = p.w * 2 + "px serif"; ctx.fillText("✦", -p.w, p.w); }
+      else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (t - t0 < 3200) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  })(t0);
+}
+
+/* ajudantes de DOM */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function fitCellSize(cols, maxPx, minPx) {
+  const avail = Math.min(innerWidth - 100, maxPx);
+  return Math.max(minPx, Math.floor(avail / cols) - 3);
+}
+function letterKeyboard(onKey, extra) {
+  const wrap = el("div", "panel");
+  wrap.appendChild(el("h4", null, "Teclado"));
+  const kb = el("div", "keyboard");
+  for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+    const b = el("button", "key", ch); b.type = "button";
+    b.addEventListener("click", () => onKey(ch));
+    kb.appendChild(b);
+  }
+  const del = el("button", "key wide", "⌫ Apagar"); del.type = "button";
+  del.addEventListener("click", () => onKey(""));
+  kb.appendChild(del);
+  if (extra) kb.appendChild(extra);
+  wrap.appendChild(kb);
+  return wrap;
+}
+
+/* ================= construtores de jogos ================= */
+const BUILDERS = {};
+
+/* ---------- Palavra Cruzada ---------- */
+BUILDERS.cruzada = function (level) {
+  const cfg = {
+    facil:   { target: 6,  minLen: 3, maxLen: 6, maxSize: 9 },
+    medio:   { target: 9,  minLen: 3, maxLen: 8, maxSize: 11 },
+    dificil: { target: 12, minLen: 4, maxLen: 9, maxSize: 13 },
+  }[level];
+  const data = generateCrossGrid(CROSS_BANK, cfg);
+  const starts = numberSlots(data.slots);
+  const values = new Map();   // "r,c" -> letra digitada
+  const hinted = new Set();
+  let sel = null, dir = "H";
+
+  const size = fitCellSize(data.cols, 520, 20);
+  const grid = el("div", "grid");
+  grid.style.gridTemplateColumns = `repeat(${data.cols}, ${size}px)`;
+  const cellEls = new Map();
+  for (let r = 0; r < data.rows; r++) for (let c = 0; c < data.cols; c++) {
+    const k = r + "," + c;
+    const cell = el("div", "cell" + (data.cells.has(k) ? "" : " block"));
+    cell.style.width = cell.style.height = size + "px";
+    cell.style.fontSize = Math.max(15, size * 0.52) + "px";
+    if (data.cells.has(k)) {
+      if (starts.has(k)) cell.appendChild(el("span", "num", starts.get(k).n));
+      cell.appendChild(el("span", "ch", ""));
+      cell.addEventListener("click", () => select(r, c, true));
+      cellEls.set(k, cell);
+    }
+    grid.appendChild(cell);
+  }
+  $("boardWrap").appendChild(grid);
+
+  const clueBar = el("div", "current-clue", "Toque numa casinha para começar ✦");
+  $("side").appendChild(clueBar);
+  $("side").appendChild(letterKeyboard(typeLetter));
+  const cluePanels = {};
+  for (const [d, label] of [["H", "Horizontais →"], ["V", "Verticais ↓"]]) {
+    const panel = el("div", "panel");
+    panel.appendChild(el("h4", null, label));
+    const ul = el("ul", "clue-list");
+    data.slots.filter((s) => s.dir === d).sort((a, b) => a.n - b.n).forEach((s) => {
+      const li = el("li");
+      li.innerHTML = `<b>${s.n}.</b> `;
+      li.appendChild(document.createTextNode(s.clue + ` (${s.answer.length})`));
+      li.addEventListener("click", () => { dir = d; select(s.r, s.c, false); });
+      s._li = li; ul.appendChild(li);
+    });
+    panel.appendChild(ul);
+    $("side").appendChild(panel);
+    cluePanels[d] = panel;
+  }
+  const slotAt = (r, c, d) => data.slots.find((s) => s.dir === d &&
+    slotCells(s).some(([rr, cc]) => rr === r && cc === c));
+  function currentSlot() { return sel ? slotAt(sel[0], sel[1], dir) || slotAt(sel[0], sel[1], dir === "H" ? "V" : "H") : null; }
+  function select(r, c, toggle) {
+    if (toggle && sel && sel[0] === r && sel[1] === c) dir = dir === "H" ? "V" : "H";
+    else if (!slotAt(r, c, dir)) dir = dir === "H" ? "V" : "H";
+    sel = [r, c]; paint();
+  }
+  function paint() {
+    const slot = currentSlot();
+    const inWord = new Set(slot ? slotCells(slot).map(([r, c]) => r + "," + c) : []);
+    for (const [k, cell] of cellEls) {
+      cell.classList.toggle("inword", inWord.has(k));
+      cell.classList.toggle("sel", !!sel && k === sel[0] + "," + sel[1]);
+      cell.querySelector(".ch").textContent = values.get(k) || "";
+      cell.classList.toggle("hinted", hinted.has(k));
+    }
+    data.slots.forEach((s) => {
+      s._li.classList.toggle("active", s === slot);
+      s._li.classList.toggle("done", slotCells(s).every(([r, c], i) => values.get(r + "," + c) === s.answer[i]));
+    });
+    if (slot) clueBar.textContent = `${slot.n}${slot.dir === "H" ? "→" : "↓"} ${slot.clue} (${slot.answer.length} letras)`;
+  }
+  function advance(back) {
+    const slot = currentSlot(); if (!slot) return;
+    const cells = slotCells(slot);
+    const i = cells.findIndex(([r, c]) => r === sel[0] && c === sel[1]);
+    const next = cells[i + (back ? -1 : 1)];
+    if (next) sel = next;
+  }
+  function typeLetter(ch) {
+    if (!sel || current.won) return;
+    const k = sel[0] + "," + sel[1];
+    if (ch) { values.set(k, ch); advance(false); }
+    else if (values.get(k)) values.delete(k);
+    else { advance(true); values.delete(sel[0] + "," + sel[1]); }
+    paint(); maybeWin();
+  }
+  function maybeWin() {
+    for (const [k, answer] of data.cells) if (values.get(k) !== answer) return;
+    paint(); winGame();
+  }
+  current.api = {
+    check() {
+      let wrong = 0, empty = 0;
+      for (const [k, answer] of data.cells) {
+        const v = values.get(k), cell = cellEls.get(k);
+        cell.classList.remove("wrong", "right");
+        if (!v) empty++;
+        else if (v !== answer) { wrong++; cell.classList.add("wrong"); }
+        else cell.classList.add("right");
+      }
+      setTimeout(() => cellEls.forEach((c) => c.classList.remove("wrong", "right")), 1600);
+      if (!wrong && !empty) winGame();
+      else setMessage(wrong ? `${wrong} letrinha(s) errada(s) em rosa. Você consegue! 💪`
+                             : `Tudo certo até aqui! Faltam ${empty} casinha(s). ✦`,
+                      wrong ? "bad" : "good");
+    },
+    hint() {
+      const emptyCells = [...data.cells].filter(([k, a]) => values.get(k) !== a);
+      if (!emptyCells.length) return;
+      const target = sel && values.get(sel[0] + "," + sel[1]) !== data.cells.get(sel[0] + "," + sel[1])
+        ? [sel[0] + "," + sel[1], data.cells.get(sel[0] + "," + sel[1])]
+        : choice(emptyCells);
+      values.set(target[0], target[1]); hinted.add(target[0]);
+      const [r, c] = target[0].split(",").map(Number); sel = [r, c];
+      paint(); setMessage("Diquinha: revelei uma letrinha em rosa 💗");
+      maybeWin();
+    },
+    key(ch) { typeLetter(ch); },
+  };
+  paint();
+};
+
+/* ---------- Caça-Palavras ---------- */
+BUILDERS.caca = function (level) {
+  const data = generateWordSearch(level);
+  const found = new Set();
+  let firstPick = null;
+  const size = fitCellSize(data.size, 540, 16);
+  const grid = el("div", "grid");
+  grid.style.gridTemplateColumns = `repeat(${data.size}, ${size}px)`;
+  const cellEls = [];
+  for (let r = 0; r < data.size; r++) {
+    cellEls.push([]);
+    for (let c = 0; c < data.size; c++) {
+      const cell = el("div", "cell", data.grid[r][c]);
+      cell.style.width = cell.style.height = size + "px";
+      cell.style.fontSize = Math.max(13, size * 0.5) + "px";
+      cell.addEventListener("click", () => pick(r, c));
+      cellEls[r].push(cell); grid.appendChild(cell);
+    }
+  }
+  $("boardWrap").appendChild(grid);
+
+  const panel = el("div", "panel");
+  panel.appendChild(el("h4", null, "Tema: " + data.theme + " 🐾"));
+  const chips = el("div", "chips");
+  const chipEls = new Map();
+  for (const { word } of shuffle(data.placed)) {
+    const chip = el("span", "chip", word);
+    chipEls.set(word, chip); chips.appendChild(chip);
+  }
+  panel.appendChild(chips);
+  $("side").appendChild(panel);
+
+  function lineBetween(a, b) {
+    const dr = Math.sign(b[0] - a[0]), dc = Math.sign(b[1] - a[1]);
+    const lenR = Math.abs(b[0] - a[0]), lenC = Math.abs(b[1] - a[1]);
+    if (!(dr === 0 || dc === 0 || lenR === lenC)) return null;
+    const len = Math.max(lenR, lenC) + 1;
+    return Array.from({ length: len }, (_, i) => [a[0] + dr * i, a[1] + dc * i]);
+  }
+  function pick(r, c) {
+    if (current.won) return;
+    if (!firstPick) {
+      firstPick = [r, c];
+      cellEls[r][c].classList.add("pick");
+      setMessage("Agora toque na última letra da palavra ✦");
+      return;
+    }
+    const cells = lineBetween(firstPick, [r, c]);
+    cellEls[firstPick[0]][firstPick[1]].classList.remove("pick");
+    const start = firstPick; firstPick = null;
+    if (!cells || cells.length < 2) { setMessage("Toque na primeira e na última letra, em linha reta 🐾", "bad"); return; }
+    const text = cells.map(([rr, cc]) => data.grid[rr][cc]).join("");
+    const hit = data.placed.find((p) => !found.has(p.word) &&
+      (p.word === text || p.word === [...text].reverse().join("")));
+    if (hit) {
+      found.add(hit.word);
+      hit.cells.forEach(([rr, cc]) => cellEls[rr][cc].classList.add("found"));
+      chipEls.get(hit.word).classList.add("found-chip");
+      setMessage(`Achou ${hit.word}! ⭐ Faltam ${data.placed.length - found.size}.`, "good");
+      if (found.size === data.placed.length) winGame();
+    } else {
+      cells.forEach(([rr, cc]) => cellEls[rr][cc].classList.add("wrong"));
+      setTimeout(() => cells.forEach(([rr, cc]) => cellEls[rr][cc].classList.remove("wrong")), 700);
+      setMessage(`"${text}" não está na lista… tenta outra! 💜`, "bad");
+    }
+    void start;
+  }
+  current.api = {
+    check() {
+      const left = data.placed.length - found.size;
+      setMessage(left === 0 ? "Você achou todas! 🎉" :
+        `Você já achou ${found.size} de ${data.placed.length}. Faltam ${left} palavrinha(s) escondidas. 🔍`,
+        left === 0 ? "good" : "");
+      if (left === 0) winGame();
+    },
+    hint() {
+      const rest = data.placed.filter((p) => !found.has(p.word));
+      if (!rest.length) return;
+      const p = choice(rest);
+      const [r, c] = p.cells[0];
+      cellEls[r][c].classList.remove("pulse"); void cellEls[r][c].offsetWidth;
+      cellEls[r][c].classList.add("pulse");
+      setMessage(`Diquinha: "${p.word}" começa na casinha piscando ✨`);
+    },
+  };
+};
+
+/* ---------- motor de encaixe (Numerex e Letrex) ---------- */
+function buildFitGame(data, level, opts) {
+  /* data: {rows, cols, cells:Map solução, slots:[{dir,r,c,answer}]} */
+  const starts = numberSlots(data.slots);
+  const placed = new Map();       // slot -> item encaixado
+  const givenCells = new Set();   // casinhas já reveladas
+  const givenRatio = { facil: 0.3, medio: 0.18, dificil: 0.08 }[level];
+  const allKeys = [...data.cells.keys()];
+  shuffle(allKeys).slice(0, Math.floor(allKeys.length * givenRatio))
+    .forEach((k) => givenCells.add(k));
+  let selSlot = null, selItem = null;
+
+  const size = fitCellSize(data.cols, 520, 20);
+  const grid = el("div", "grid");
+  grid.style.gridTemplateColumns = `repeat(${data.cols}, ${size}px)`;
+  const cellEls = new Map();
+  for (let r = 0; r < data.rows; r++) for (let c = 0; c < data.cols; c++) {
+    const k = r + "," + c;
+    const cell = el("div", "cell" + (data.cells.has(k) ? "" : " block"));
+    cell.style.width = cell.style.height = size + "px";
+    cell.style.fontSize = Math.max(15, size * 0.52) + "px";
+    if (data.cells.has(k)) {
+      if (starts.has(k)) cell.appendChild(el("span", "num", starts.get(k).n));
+      cell.appendChild(el("span", "ch", ""));
+      cell.addEventListener("click", () => tapCell(r, c));
+      cellEls.set(k, cell);
+    }
+    grid.appendChild(cell);
+  }
+  $("boardWrap").appendChild(grid);
+
+  const statusBar = el("div", "current-clue", opts.startMsg);
+  $("side").appendChild(statusBar);
+  const panel = el("div", "panel");
+  panel.appendChild(el("h4", null, opts.listTitle));
+  const chipsWrap = el("div", "chips");
+  const items = shuffle(data.slots.map((s) => s.answer));
+  const chipEls = new Map();
+  for (const item of items) {
+    const chip = el("button", "chip", item); chip.type = "button";
+    chip.addEventListener("click", () => tapItem(item));
+    chipEls.set(item, chip); chipsWrap.appendChild(chip);
+  }
+  panel.appendChild(chipsWrap);
+  $("side").appendChild(panel);
+  const removeBtn = el("button", "btn btn-soft hidden", "↩ Tirar da fileira selecionada");
+  removeBtn.type = "button";
+  removeBtn.addEventListener("click", () => {
+    if (selSlot && placed.has(selSlot)) { placed.delete(selSlot); paint(); }
+  });
+  $("side").appendChild(removeBtn);
+
+  const slotsAt = (r, c) => data.slots.filter((s) =>
+    slotCells(s).some(([rr, cc]) => rr === r && cc === c));
+  function displayValue(k) {
+    if (givenCells.has(k)) return data.cells.get(k);
+    for (const [slot, item] of placed) {
+      const cells = slotCells(slot);
+      const i = cells.findIndex(([r, c]) => r + "," + c === k);
+      if (i >= 0) return item[i];
+    }
+    return "";
+  }
+  function conflicts(slot, item) {
+    return slotCells(slot).some(([r, c], i) => {
+      const k = r + "," + c;
+      if (givenCells.has(k) && data.cells.get(k) !== item[i]) return true;
+      for (const [other, otherItem] of placed) {
+        if (other === slot) continue;
+        const j = slotCells(other).findIndex(([rr, cc]) => rr === r && cc === c);
+        if (j >= 0 && otherItem[j] !== item[i]) return true;
+      }
+      return false;
+    });
+  }
+  function tryPlace(slot, item) {
+    if (item.length !== slot.answer.length) {
+      setMessage(`Essa fileira tem ${slot.answer.length} casinhas e "${item}" tem ${item.length}. 🐾`, "bad");
+      return false;
+    }
+    if (conflicts(slot, item)) {
+      setMessage(`"${item}" não combina com o que já está na grade nessa fileira. Tenta outra! 💜`, "bad");
+      return false;
+    }
+    for (const [s, it] of [...placed]) if (it === item) placed.delete(s);
+    placed.set(slot, item);
+    selItem = null;
+    setMessage(`Encaixou "${item}"! ✦`, "good");
+    paint(); maybeWin();
+    return true;
+  }
+  function tapCell(r, c) {
+    if (current.won) return;
+    const candidates = slotsAt(r, c);
+    if (!candidates.length) return;
+    if (selItem) {
+      const fit = candidates.find((s) => s.answer.length === selItem.length) || candidates[0];
+      selSlot = fit;
+      if (tryPlace(fit, selItem)) return;
+      paint(); return;
+    }
+    if (selSlot && candidates.includes(selSlot) && candidates.length > 1)
+      selSlot = candidates.find((s) => s !== selSlot);
+    else selSlot = candidates[0];
+    paint();
+  }
+  function tapItem(item) {
+    if (current.won) return;
+    const usedIn = [...placed].find(([, it]) => it === item);
+    if (usedIn) { selSlot = usedIn[0]; paint(); setMessage(`"${item}" já está na grade — toque em Tirar para soltar.`); return; }
+    selItem = selItem === item ? null : item;
+    if (selItem && selSlot) { tryPlace(selSlot, selItem); return; }
+    paint();
+  }
+  function paint() {
+    const inSlot = new Set(selSlot ? slotCells(selSlot).map(([r, c]) => r + "," + c) : []);
+    for (const [k, cell] of cellEls) {
+      cell.querySelector(".ch").textContent = displayValue(k);
+      cell.classList.toggle("inword", inSlot.has(k));
+      cell.classList.toggle("given", givenCells.has(k));
+    }
+    const used = new Set(placed.values());
+    for (const [item, chip] of chipEls) {
+      chip.classList.toggle("used", used.has(item));
+      chip.classList.toggle("sel", item === selItem);
+    }
+    removeBtn.classList.toggle("hidden", !(selSlot && placed.has(selSlot)));
+    statusBar.textContent = selItem
+      ? `"${selItem}" selecionado — agora toque na fileira onde ele encaixa.`
+      : selSlot
+        ? `Fileira ${selSlot.n}${selSlot.dir === "H" ? "→" : "↓"} (${selSlot.answer.length} casinhas) — toque num item da lista. Toque na grade de novo para virar a direção.`
+        : opts.startMsg;
+  }
+  function isComplete() {
+    return placed.size === data.slots.length &&
+      data.slots.every((s) => !conflicts(s, placed.get(s)));
+  }
+  function maybeWin() { if (isComplete()) { paint(); winGame(); } }
+  current.api = {
+    check() {
+      const left = data.slots.length - placed.size;
+      if (left === 0 && isComplete()) winGame();
+      else setMessage(left > 0
+        ? `Faltam encaixar ${left} ${opts.unit}. O que já está na grade combina certinho! ✦`
+        : "Quase lá — confira os cruzamentos. 💜", left > 0 ? "" : "bad");
+    },
+    hint() {
+      const wrongOrEmpty = data.slots.filter((s) => placed.get(s) !== s.answer);
+      if (!wrongOrEmpty.length) return;
+      const slot = choice(wrongOrEmpty);
+      for (const [s, it] of [...placed]) if (it === slot.answer || s === slot) placed.delete(s);
+      // limpa cruzamentos que brigam com a resposta certa
+      for (const [s, it] of [...placed]) if (conflicts(slot, slot.answer) &&
+          slotCells(s).some(([r, c]) => slotCells(slot).some(([rr, cc]) => rr === r && cc === c)))
+        placed.delete(s);
+      placed.set(slot, slot.answer);
+      selSlot = slot; selItem = null;
+      paint();
+      setMessage(`Diquinha: "${slot.answer}" vai na fileira ${slot.n}${slot.dir === "H" ? "→" : "↓"} 💗`);
+      maybeWin();
+    },
+  };
+  paint();
+}
+
+BUILDERS.numerex = function (level) {
+  const data = generateNumerex(level);
+  buildFitGame(data, level, {
+    listTitle: "Números para encaixar",
+    unit: "número(s)",
+    startMsg: "Toque numa fileira da grade e depois no número que encaixa nela 🔢",
+  });
+};
+BUILDERS.letrex = function (level) {
+  const cfg = {
+    facil:   { target: 6,  minLen: 3, maxLen: 6, maxSize: 9 },
+    medio:   { target: 9,  minLen: 3, maxLen: 8, maxSize: 11 },
+    dificil: { target: 12, minLen: 4, maxLen: 9, maxSize: 13 },
+  }[level];
+  const data = generateCrossGrid(CROSS_BANK, cfg);
+  buildFitGame(data, level, {
+    listTitle: "Palavras para encaixar",
+    unit: "palavra(s)",
+    startMsg: "Toque numa fileira da grade e depois na palavra que encaixa nela 🔤",
+  });
+};
+
+/* ---------- Sudoku ---------- */
+BUILDERS.sudoku = function (level) {
+  const data = generateSudoku(level);
+  const values = data.puzzle.slice();
+  const notes = Array.from({ length: 81 }, () => new Set());
+  let sel = -1, notesMode = false;
+
+  const size = fitCellSize(9, 500, 30);
+  const grid = el("div", "grid sudoku");
+  grid.style.gridTemplateColumns = `repeat(9, ${size}px)`;
+  const cellEls = [];
+  for (let i = 0; i < 81; i++) {
+    const r = Math.floor(i / 9), c = i % 9;
+    const cell = el("div", "cell" + (c % 3 === 2 && c < 8 ? " br" : "") + (r % 3 === 2 && r < 8 ? " bb" : ""));
+    cell.style.width = cell.style.height = size + "px";
+    cell.style.fontSize = Math.max(16, size * 0.55) + "px";
+    if (data.givens[i]) cell.classList.add("given");
+    cell.addEventListener("click", () => { sel = i; paint(); });
+    cellEls.push(cell); grid.appendChild(cell);
+  }
+  $("boardWrap").appendChild(grid);
+
+  const panel = el("div", "panel");
+  panel.appendChild(el("h4", null, "Números"));
+  const kb = el("div", "keyboard");
+  for (let n = 1; n <= 9; n++) {
+    const b = el("button", "key", String(n)); b.type = "button";
+    b.addEventListener("click", () => put(n));
+    kb.appendChild(b);
+  }
+  const del = el("button", "key wide", "⌫ Apagar"); del.type = "button";
+  del.addEventListener("click", () => put(0));
+  kb.appendChild(del);
+  const notesBtn = el("button", "key wide", "✎ Notas"); notesBtn.type = "button";
+  notesBtn.addEventListener("click", () => {
+    notesMode = !notesMode;
+    notesBtn.classList.toggle("toggle-on", notesMode);
+    setMessage(notesMode ? "Modo notas ligado: os números ficam pequenininhos ✎" : "Modo notas desligado.");
+  });
+  kb.appendChild(notesBtn);
+  panel.appendChild(kb);
+  $("side").appendChild(panel);
+  const leftPanel = el("div", "panel");
+  $("side").appendChild(leftPanel);
+
+  function paint() {
+    const sr = sel >= 0 ? Math.floor(sel / 9) : -1, sc = sel >= 0 ? sel % 9 : -1;
+    for (let i = 0; i < 81; i++) {
+      const r = Math.floor(i / 9), c = i % 9, cell = cellEls[i];
+      cell.classList.toggle("sel", i === sel);
+      cell.classList.toggle("peer", sel >= 0 && i !== sel &&
+        (r === sr || c === sc || (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3))));
+      cell.classList.toggle("same", sel >= 0 && values[sel] !== 0 && values[i] === values[sel] && i !== sel);
+      if (values[i]) cell.textContent = values[i];
+      else if (notes[i].size) {
+        cell.innerHTML = `<span class="notes">${[1,2,3,4,5,6,7,8,9]
+          .map((n) => `<span>${notes[i].has(n) ? n : ""}</span>`).join("")}</span>`;
+      } else cell.textContent = "";
+    }
+    const counts = Array(10).fill(0);
+    values.forEach((v) => { if (v) counts[v]++; });
+    leftPanel.innerHTML = "<h4>Faltam colocar</h4>" +
+      [1,2,3,4,5,6,7,8,9].map((n) =>
+        `<span class="badge${counts[n] === 9 ? " won" : ""}" style="margin:2px">${n}: ${9 - counts[n]}</span>`).join("");
+  }
+  function put(n) {
+    if (sel < 0 || current.won) { if (sel < 0) setMessage("Toque numa casinha primeiro 🐾"); return; }
+    if (data.givens[sel]) { setMessage("Esse número já veio prontinho na grade ✦"); return; }
+    if (notesMode && n) {
+      values[sel] = 0;
+      notes[sel].has(n) ? notes[sel].delete(n) : notes[sel].add(n);
+    } else {
+      values[sel] = n; notes[sel].clear();
+      if (n) { // limpa a nota desse número nas casinhas vizinhas
+        const r = Math.floor(sel / 9), c = sel % 9;
+        for (let i = 0; i < 81; i++) {
+          const rr = Math.floor(i / 9), cc = i % 9;
+          if (rr === r || cc === c || (Math.floor(rr / 3) === Math.floor(r / 3) && Math.floor(cc / 3) === Math.floor(c / 3)))
+            notes[i].delete(n);
+        }
+      }
+    }
+    paint();
+    if (values.every((v) => v !== 0)) {
+      if (sudokuValidComplete(values)) winGame();
+      else setMessage("Grade cheia, mas algum número se repetiu. Toque em Conferir! 🔍", "bad");
+    }
+  }
+  current.api = {
+    check() {
+      let wrong = 0, empty = 0;
+      for (let i = 0; i < 81; i++) {
+        cellEls[i].classList.remove("wrong", "right");
+        if (!values[i]) empty++;
+        else if (!data.givens[i] && values[i] !== data.solution[i]) { wrong++; cellEls[i].classList.add("wrong"); }
+        else if (!data.givens[i]) cellEls[i].classList.add("right");
+      }
+      setTimeout(() => cellEls.forEach((c) => c.classList.remove("wrong", "right")), 1600);
+      if (!wrong && !empty) winGame();
+      else setMessage(wrong ? `${wrong} número(s) errado(s) em rosa. Respira e tenta de novo 💜`
+                             : `Tudo certo até aqui! Faltam ${empty} casinha(s). ✦`,
+                      wrong ? "bad" : "good");
+    },
+    hint() {
+      let i = sel >= 0 && !data.givens[sel] && values[sel] !== data.solution[sel] ? sel : -1;
+      if (i < 0) {
+        const empties = [...Array(81).keys()].filter((j) => !data.givens[j] && values[j] !== data.solution[j]);
+        if (!empties.length) return;
+        i = choice(empties);
+      }
+      values[i] = data.solution[i]; notes[i].clear(); sel = i;
+      cellEls[i].classList.add("hinted");
+      paint();
+      setMessage(`Diquinha: ali vai o ${data.solution[i]} 💗`);
+      if (values.every((v) => v !== 0) && sudokuValidComplete(values)) winGame();
+    },
+    key(ch) { if (/^[1-9]$/.test(ch)) put(Number(ch)); else if (ch === "") put(0); },
+  };
+  paint();
+};
+
+/* ---------- Criptograma ---------- */
+BUILDERS.cripto = function (level) {
+  const data = generateCrypto(level);
+  const guess = {}; // código -> letra
+  for (const ch of data.given) guess[data.codeOf[ch]] = ch;
+  let selCode = null;
+
+  const wrap = el("div", "crypto");
+  const cellEls = [];
+  for (const word of data.phrase.split(" ")) {
+    const w = el("div", "crypto-word");
+    for (const ch of word) {
+      const code = data.codeOf[ch];
+      const cell = el("button", "crypto-cell" + (data.given.includes(ch) ? " given" : ""));
+      cell.type = "button";
+      cell.innerHTML = `<span class="ch"></span><span class="code">${code}</span>`;
+      cell.addEventListener("click", () => { selCode = code; paint(); });
+      cellEls.push({ cell, ch, code });
+      w.appendChild(cell);
+    }
+    wrap.appendChild(w);
+  }
+  $("boardWrap").appendChild(wrap);
+  $("side").appendChild(letterKeyboard(typeLetter));
+
+  function paint() {
+    for (const { cell, ch, code } of cellEls) {
+      cell.querySelector(".ch").textContent = guess[code] || "";
+      cell.classList.toggle("sel", code === selCode);
+      cell.classList.toggle("samecode", code === selCode);
+      void ch;
+    }
+  }
+  function typeLetter(ch) {
+    if (selCode == null || current.won) { if (selCode == null) setMessage("Toque numa casinha primeiro 🐾"); return; }
+    if (data.given.some((g) => data.codeOf[g] === selCode)) {
+      setMessage("Essa letra já veio revelada de presente ✦"); return;
+    }
+    if (ch) {
+      for (const k of Object.keys(guess))
+        if (guess[k] === ch && Number(k) !== selCode &&
+            !data.given.some((g) => data.codeOf[g] === Number(k))) delete guess[k];
+      guess[selCode] = ch;
+    } else delete guess[selCode];
+    paint(); maybeWin();
+  }
+  function decoded() {
+    return data.phrase.replace(/[A-Z]/g, (ch) => guess[data.codeOf[ch]] || "·");
+  }
+  function maybeWin() {
+    if (decoded() === data.phrase) winGame(`A frase era: “${data.phrase}” 🕵️✨`);
+  }
+  current.api = {
+    check() {
+      let wrong = 0, empty = 0;
+      for (const { cell, ch, code } of cellEls) {
+        cell.classList.remove("wrong", "right");
+        if (!guess[code]) empty++;
+        else if (guess[code] !== ch) { wrong++; cell.classList.add("wrong"); }
+        else cell.classList.add("right");
+      }
+      setTimeout(() => cellEls.forEach(({ cell }) => cell.classList.remove("wrong", "right")), 1600);
+      if (!wrong && !empty) maybeWin();
+      else setMessage(wrong ? "Algumas letras em rosa não combinam… repensa aí 🕵️"
+                             : `Caminho certo! Faltam ${empty} letrinha(s). ✦`,
+                      wrong ? "bad" : "good");
+    },
+    hint() {
+      const rest = [...new Set(data.phrase.replace(/[^A-Z]/g, ""))]
+        .filter((ch) => guess[data.codeOf[ch]] !== ch);
+      if (!rest.length) return;
+      const ch = choice(rest);
+      for (const k of Object.keys(guess)) if (guess[k] === ch) delete guess[k];
+      guess[data.codeOf[ch]] = ch; selCode = data.codeOf[ch];
+      paint();
+      setMessage(`Diquinha: o número ${data.codeOf[ch]} é a letra ${ch} 💗`);
+      maybeWin();
+    },
+    key(ch) { typeLetter(ch); },
+  };
+  paint();
+};
+
+/* ---------- Senha Secreta ---------- */
+BUILDERS.senha = function (level) {
+  const data = generateSenha(level);
+  let guess = Array(data.pegs).fill(null);
+  let triesLeft = data.tries;
+  let over = false;
+
+  const board = el("div");
+  board.style.minWidth = "min(78vw, 340px)";
+  const currentRow = el("div", "pegs");
+  board.appendChild(currentRow);
+  const sendBtn = el("button", "btn btn-primary", "Enviar palpite ⭐");
+  sendBtn.type = "button";
+  sendBtn.style.cssText = "display:block;margin:16px auto 4px";
+  board.appendChild(sendBtn);
+  const triesEl = el("p", null, "");
+  triesEl.style.cssText = "text-align:center;color:var(--ink-soft);font-weight:700;margin:8px 0 0";
+  board.appendChild(triesEl);
+  $("boardWrap").appendChild(board);
+
+  const palettePanel = el("div", "panel");
+  palettePanel.appendChild(el("h4", null, "Cores — toque para montar"));
+  const palette = el("div", "palette");
+  for (let i = 0; i < data.colors; i++) {
+    const peg = el("button", "peg", PEG_COLORS[i].symbol);
+    peg.type = "button"; peg.title = PEG_COLORS[i].name;
+    peg.setAttribute("aria-label", PEG_COLORS[i].name);
+    peg.style.background = PEG_COLORS[i].css;
+    peg.addEventListener("click", () => {
+      if (over || current.won) return;
+      const slot = guess.indexOf(null);
+      if (slot === -1) { setMessage("Sequência cheia! Toque numa bolinha para trocar, ou envie ⭐"); return; }
+      guess[slot] = i; paint();
+    });
+    palette.appendChild(peg);
+  }
+  palettePanel.appendChild(palette);
+  $("side").appendChild(palettePanel);
+  const histPanel = el("div", "panel");
+  histPanel.appendChild(el("h4", null, "Seus palpites"));
+  const history = el("div", "history");
+  history.appendChild(el("p", null, "Nenhum palpite ainda. Boa sorte! 🐾"));
+  histPanel.appendChild(history);
+  $("side").appendChild(histPanel);
+
+  function paint() {
+    currentRow.innerHTML = "";
+    guess.forEach((g, i) => {
+      const peg = el("button", "peg" + (g == null ? " empty" : ""), g == null ? "?" : PEG_COLORS[g].symbol);
+      peg.type = "button";
+      if (g != null) { peg.style.background = PEG_COLORS[g].css; peg.title = PEG_COLORS[g].name; }
+      peg.addEventListener("click", () => { if (!over) { guess[i] = null; paint(); } });
+      currentRow.appendChild(peg);
+    });
+    triesEl.textContent = over ? "" : `Tentativas restantes: ${triesLeft}`;
+    sendBtn.disabled = over;
+  }
+  function revealSecret() {
+    currentRow.innerHTML = "";
+    data.secret.forEach((g) => {
+      const peg = el("span", "peg", PEG_COLORS[g].symbol);
+      peg.style.background = PEG_COLORS[g].css; peg.title = PEG_COLORS[g].name;
+      currentRow.appendChild(peg);
+    });
+  }
+  sendBtn.addEventListener("click", () => {
+    if (over || current.won) return;
+    if (guess.some((g) => g == null)) { setMessage("Complete todas as bolinhas antes de enviar 🐾", "bad"); return; }
+    const { exact, colorOnly } = mastermindScore(data.secret, guess);
+    triesLeft--;
+    if (history.querySelector("p")) history.innerHTML = "";
+    const row = el("div", "history-row");
+    const pegs = el("div", "pegs");
+    guess.forEach((g) => {
+      const peg = el("span", "peg small", PEG_COLORS[g].symbol);
+      peg.style.background = PEG_COLORS[g].css; peg.title = PEG_COLORS[g].name;
+      pegs.appendChild(peg);
+    });
+    row.appendChild(pegs);
+    row.appendChild(el("div", "feedback",
+      `${"★".repeat(exact)}${"☆".repeat(colorOnly)}` +
+      `\n${exact} no lugar · ${colorOnly} fora do lugar`));
+    history.prepend(row);
+    if (exact === data.pegs) {
+      over = true; revealSecret(); triesEl.textContent = "";
+      winGame(`Você desvendou a senha em ${data.tries - triesLeft} tentativa(s)! ⭐🐾`);
+      return;
+    }
+    if (triesLeft <= 0) {
+      over = true; stopTimer(); revealSecret(); triesEl.textContent = "";
+      setMessage("Acabaram as tentativas! A senha era essa aí em cima. Toque em Novo jogo para tentar de novo 💜", "bad");
+      return;
+    }
+    setMessage(exact ? `${exact} cor(es) no lugar certinho! Continua ⭐` : "Nenhuma no lugar ainda… ajusta e tenta de novo 💜",
+               exact ? "good" : "");
+    guess = Array(data.pegs).fill(null);
+    paint();
+  });
+  current.api = {
+    check() {
+      setMessage(`Restam ${triesLeft} tentativa(s). ★ = lugar certo, ☆ = cor certa no lugar errado.`);
+    },
+    hint() {
+      if (over) return;
+      const i = rand(data.pegs);
+      guess[i] = data.secret[i];
+      paint();
+      setMessage(`Diquinha: a posição ${i + 1} é ${PEG_COLORS[data.secret[i]].name} ${PEG_COLORS[data.secret[i]].symbol} 💗`);
+    },
+  };
+  paint();
+};
+
+/* ================= ligação da interface ================= */
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    loadProgress();
+    renderHome();
+    $("backBtn").addEventListener("click", goHome);
+    $("newBtn").addEventListener("click", () => startGame(current.game, current.level));
+    $("checkBtn").addEventListener("click", () => current && current.api && current.api.check());
+    $("hintBtn").addEventListener("click", () => current && current.api && current.api.hint());
+    document.querySelectorAll(".level-btn").forEach((b) =>
+      b.addEventListener("click", () => startGame(current.game, b.dataset.level)));
+    $("winAgain").addEventListener("click", () => {
+      $("winOverlay").classList.add("hidden");
+      startGame(current.game, current.level);
+    });
+    $("winHome").addEventListener("click", goHome);
+    document.addEventListener("keydown", (e) => {
+      if (!current || !current.api || !current.api.key) return;
+      if ($("gameScreen").classList.contains("hidden")) return;
+      const ch = stripAccents(e.key);
+      if (/^[A-Z0-9]$/.test(ch)) current.api.key(ch);
+      else if (e.key === "Backspace") { e.preventDefault(); current.api.key(""); }
+    });
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(() => { /* funciona sem ele também */ });
+    }
+  });
+}

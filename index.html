@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gatex — passatempos</title>
+<meta name="description" content="Gatex, sua revista mista de passatempos: palavra cruzada, caça-palavras, Numerex, Letrex, Sudoku, criptograma e senha secreta. Do fácil ao difícil, direto no Safari.">
+<meta name="theme-color" content="#8b6fd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gatex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="masthead" id="masthead">
+  <div class="masthead-inner">
+    <img class="logo" src="icon-192.png" alt="Gatinho lilás jogando com uma estrelinha" width="72" height="72">
+    <div class="masthead-text">
+      <p class="kicker">✦ passatempos para toda hora ✦</p>
+      <h1>Gate<span>x</span></h1>
+      <p class="tagline">Palavras, números e um gatinho torcendo por você 🐾</p>
+    </div>
+  </div>
+  <div class="paw-trail" aria-hidden="true"></div>
+</header>
+
+<main id="app">
+  <!-- CAPA -->
+  <section id="home" class="screen">
+    <div class="cover-stats" id="coverStats" aria-live="polite"></div>
+    <div class="game-grid" id="gameGrid"></div>
+    <footer class="home-foot">
+      <p>Suas vitórias e melhores tempos ficam salvos neste aparelho. 💜</p>
+      <p class="tiny">Dica: no Safari, toque em <strong>Compartilhar</strong> → <strong>Adicionar à Tela de Início</strong> para jogar como um app, sem entrar em conta nenhuma.</p>
+    </footer>
+  </section>
+
+  <!-- JOGO -->
+  <section id="gameScreen" class="screen hidden">
+    <div class="game-top">
+      <button class="btn btn-ghost" id="backBtn" type="button">‹ Capa</button>
+      <div class="game-title-wrap">
+        <h2 id="gameTitle">Jogo</h2>
+        <p id="gameSub" class="game-sub"></p>
+      </div>
+      <div class="timer" id="timer" title="Tempo de jogo">⏱ 0:00</div>
+    </div>
+
+    <div class="level-bar" role="tablist" aria-label="Nível de dificuldade">
+      <button type="button" class="level-btn" data-level="facil">🌱 Fácil</button>
+      <button type="button" class="level-btn" data-level="medio">⭐ Médio</button>
+      <button type="button" class="level-btn" data-level="dificil">🔥 Difícil</button>
+    </div>
+
+    <p class="howto" id="howto"></p>
+    <div class="message" id="message" aria-live="polite"></div>
+
+    <div class="play-area">
+      <div class="board-wrap" id="boardWrap"></div>
+      <aside class="side" id="side"></aside>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="checkBtn">✓ Conferir</button>
+      <button type="button" class="btn btn-soft" id="hintBtn">💡 Diquinha</button>
+      <button type="button" class="btn btn-soft" id="newBtn">↻ Novo jogo</button>
+    </div>
+  </section>
+</main>
+
+<!-- VITÓRIA -->
+<div class="overlay hidden" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <canvas id="confetti"></canvas>
+  <div class="win-card">
+    <div class="win-stars" aria-hidden="true">✦ 🐾 ✦</div>
+    <h2 id="winTitle">Você conseguiu! 🎉</h2>
+    <p id="winText"></p>
+    <p class="win-time" id="winTime"></p>
+    <div class="win-actions">
+      <button type="button" class="btn btn-primary" id="winAgain">Jogar de novo</button>
+      <button type="button" class="btn btn-soft" id="winHome">Voltar à capa</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
