@@ -344,14 +344,12 @@ function generateCrypto(level) {
 
 /* ================= Senha Secreta ================= */
 const PEG_COLORS = [
-  { name: "Rosa",   css: "#ef7fae", symbol: "♥" },
-  { name: "Lilás",  css: "#9b7ede", symbol: "✦" },
-  { name: "Azul",   css: "#5aa9e6", symbol: "●" },
-  { name: "Verde",  css: "#4fbf8f", symbol: "▲" },
-  { name: "Amarelo",css: "#f6c453", symbol: "★" },
-  { name: "Laranja",css: "#f2994a", symbol: "◆" },
-  { name: "Vermelho",css:"#e05a6b", symbol: "■" },
-  { name: "Turquesa",css:"#38b8b2", symbol: "✿" },
+  { name: "Estrela", css: "#f6c453", symbol: "★" },
+  { name: "Coração", css: "#ef7fae", symbol: "♡" },
+  { name: "Lua",     css: "#9b7ede", symbol: "☾" },
+  { name: "Sol",     css: "#f2994a", symbol: "☀" },
+  { name: "Flor",    css: "#38b8b2", symbol: "✿" },
+  { name: "Losango", css: "#5aa9e6", symbol: "◆" },
 ];
 function mastermindScore(secret, guess) {
   let exact = 0; const sRest = [], gRest = [];
@@ -363,8 +361,8 @@ function mastermindScore(secret, guess) {
 function generateSenha(level) {
   const cfg = {
     facil:   { pegs: 4, colors: 6, tries: 12 },
-    medio:   { pegs: 4, colors: 7, tries: 10 },
-    dificil: { pegs: 5, colors: 8, tries: 10 },
+    medio:   { pegs: 4, colors: 6, tries: 10 },
+    dificil: { pegs: 5, colors: 6, tries: 10 },
   }[level];
   const secret = Array.from({ length: cfg.pegs }, () => rand(cfg.colors));
   return { ...cfg, secret };
@@ -442,69 +440,73 @@ function recordWin(game, level, seconds) {
 
 /* ================= catálogo de jogos ================= */
 const GAMES = {
-  cruzada:   { icon: "✏️", name: "Palavra Cruzada", desc: "Complete as palavras com as dicas, como nas revistas de papel.",
+  cruzada:   { icon: "✎", name: "Palavra Cruzada", page: 4, color: "#8b6fd8",
+               tagline: "Dicas fofinhas para preencher a grade",
                howto: "Toque numa casinha, leia a dica e toque nas letras. Toque de novo na mesma casinha para mudar a direção (→ ou ↓)." },
-  caca:      { icon: "🔍", name: "Caça-Palavras", desc: "Encontre as palavras escondidas no meio das letras.",
+  caca:      { icon: "⌕", name: "Caça-Palavras", page: 8, color: "#d96b97",
+               tagline: "Palavras escondidas em temas gostosos",
                howto: "Toque na primeira letra da palavra e depois na última. Vale na horizontal, vertical e — nos níveis maiores — na diagonal e de trás para frente!" },
-  numerex:   { icon: "🔢", name: "Numerex", desc: "Encaixe cada número da lista na grade, cruzando linhas e colunas.",
+  numerex:   { icon: "#", name: "Numerex", page: 12, color: "#5aa9e6",
+               tagline: "Números que se encaixam cruzando a grade",
                howto: "Toque numa fileira da grade (toque de novo para virar a direção) e depois toque no número da lista para encaixar. Cada número é usado uma única vez." },
-  letrex:    { icon: "🔤", name: "Letrex", desc: "Encaixe cada palavra da lista na grade, cruzando as letras.",
+  letrex:    { icon: "Aa", name: "Letrex", page: 16, color: "#2ea89f",
+               tagline: "Palavras que se cruzam na grade",
                howto: "Toque numa fileira da grade (toque de novo para virar a direção) e depois toque na palavra da lista para encaixar. As letras que se cruzam precisam combinar!" },
-  sudoku:    { icon: "🧩", name: "Sudoku", desc: "Números de 1 a 9 sem repetir na linha, coluna e quadradinho.",
+  sudoku:    { icon: "▦", name: "Sudoku", page: 20, color: "#6b4fa1",
+               tagline: "Nove números, nenhum repetido",
                howto: "Toque numa casinha e depois no número. Use o modo ✎ Notas para anotar candidatos pequenininhos." },
-  cripto:    { icon: "🕵️", name: "Criptograma", desc: "Decifre a frase secreta: cada número é uma letra.",
+  cripto:    { icon: "☾", name: "Criptograma", page: 24, color: "#7c6bd9",
+               tagline: "Cada número esconde uma letra",
                howto: "Toque numa casinha e depois na letra do teclado. Todas as casinhas com o mesmo número ganham a mesma letra!" },
-  senha:     { icon: "⭐", name: "Senha Secreta", desc: "Descubra a sequência de cores escondida do gatinho.",
-               howto: "Monte sua sequência tocando nas cores e aperte Enviar. ★ = cor certa no lugar certo; ☆ = cor certa no lugar errado." },
+  senha:     { icon: "★", name: "Senha Secreta", page: 28, color: "#d99a26",
+               tagline: "Adivinhe o código de símbolos ou números",
+               howto: "Monte sua sequência tocando nos símbolos (ou números, no outro modo) e aperte Enviar. ★ = item certo no lugar certo; ☆ = item certo no lugar errado." },
 };
 
 /* ================= estado da tela ================= */
 const $ = (id) => document.getElementById(id);
-let current = null; // {game, level, seconds, timerId, won, api:{check,hint}}
+let current = null; // {game, level, seconds, timerId, won, api:{check,hint,erase}}
+const lastLevel = {}; // nível lembrado por jogo durante a sessão
+const LEVEL_SYMBOL = { facil: "♡", medio: "★", dificil: "✦" };
 function setMessage(text, kind) {
   const m = $("message"); m.textContent = text || "";
   m.className = "message" + (kind ? " " + kind : "");
 }
 function startTimer() {
   stopTimer();
-  current.seconds = 0; $("timer").textContent = "⏱ 0:00";
+  current.seconds = 0; $("timer").textContent = "◷ 0:00";
   current.timerId = setInterval(() => {
     current.seconds++;
-    $("timer").textContent = "⏱ " + fmtTime(current.seconds);
+    $("timer").textContent = "◷ " + fmtTime(current.seconds);
   }, 1000);
 }
 function stopTimer() { if (current && current.timerId) { clearInterval(current.timerId); current.timerId = null; } }
 
 function renderHome() {
-  const totalWins = Object.values(progress).reduce((acc, g) =>
-    acc + LEVELS.reduce((a, l) => a + g[l].wins, 0), 0);
-  const seals = Object.values(progress).reduce((acc, g) =>
-    acc + LEVELS.filter((l) => g[l].wins > 0).length, 0);
-  $("coverStats").innerHTML =
-    `<span class="stat-pill">🏆 ${totalWins} ${totalWins === 1 ? "vitória" : "vitórias"}</span>` +
-    `<span class="stat-pill">⭐ ${seals} de 21 selinhos de nível</span>` +
-    `<span class="stat-pill">🐾 7 jogos · 3 níveis cada</span>`;
   $("gameGrid").innerHTML = Object.entries(GAMES).map(([id, g]) => {
-    const badges = LEVELS.map((l) => {
-      const s = progress[id][l];
-      return s.wins > 0
-        ? `<span class="badge won" title="Melhor tempo: ${fmtTime(s.best)}">★ ${LEVEL_LABEL[l]} · ${s.wins}× · ${fmtTime(s.best)}</span>`
-        : `<span class="badge">${LEVEL_LABEL[l]}</span>`;
+    const pills = LEVELS.map((l) => {
+      const done = progress[id][l].wins > 0;
+      const remembered = (lastLevel[id] || "facil") === l;
+      return `<button type="button" class="level-pill${remembered ? " remembered" : ""}" data-game="${id}" data-level="${l}" aria-label="${g.name}, nível ${LEVEL_LABEL[l]}${done ? ", já concluído" : ""}">${LEVEL_SYMBOL[l]} ${LEVEL_LABEL[l]}${done ? ' <span class="done-check" aria-hidden="true">✓</span>' : ""}</button>`;
     }).join("");
-    return `<button type="button" class="game-card" data-game="${id}">
-      <span class="corner-paw" aria-hidden="true">🐾</span>
-      <span class="icon" aria-hidden="true">${g.icon}</span>
-      <h3>${g.name}</h3><p>${g.desc}</p>
-      <span class="badges">${badges}</span></button>`;
+    return `<article class="game-card" style="--game-color:${g.color}">
+      <span class="page-seal" aria-hidden="true">pág. ${g.page}</span>
+      <button type="button" class="game-card-head" data-game="${id}" aria-label="Jogar ${g.name}">
+        <span class="game-icon" aria-hidden="true">${g.icon}</span>
+        <span><h3>${g.name}</h3><p class="game-tagline">${g.tagline}</p></span>
+      </button>
+      <div class="card-levels">${pills}</div>
+    </article>`;
   }).join("");
-  document.querySelectorAll(".game-card").forEach((card) =>
-    card.addEventListener("click", () => openGame(card.dataset.game, "facil")));
+  document.querySelectorAll(".game-card-head").forEach((head) =>
+    head.addEventListener("click", () => openGame(head.dataset.game, lastLevel[head.dataset.game] || "facil")));
+  document.querySelectorAll(".level-pill").forEach((pill) =>
+    pill.addEventListener("click", () => openGame(pill.dataset.game, pill.dataset.level)));
 }
 
 function openGame(game, level) {
   $("home").classList.add("hidden");
   $("gameScreen").classList.remove("hidden");
-  $("masthead").classList.add("hidden");
   window.scrollTo(0, 0);
   startGame(game, level);
 }
@@ -512,34 +514,65 @@ function goHome() {
   stopTimer(); current = null;
   $("gameScreen").classList.add("hidden");
   $("home").classList.remove("hidden");
-  $("masthead").classList.remove("hidden");
   $("winOverlay").classList.add("hidden");
   renderHome();
   window.scrollTo(0, 0);
 }
 function startGame(game, level) {
   stopTimer();
+  lastLevel[game] = level;
   current = { game, level, seconds: 0, timerId: null, won: false, api: null };
-  $("gameTitle").textContent = GAMES[game].icon + " " + GAMES[game].name;
-  $("gameSub").textContent = "Nível " + LEVEL_LABEL[level];
-  $("howto").textContent = GAMES[game].howto;
-  document.querySelectorAll(".level-btn").forEach((b) =>
-    b.classList.toggle("active", b.dataset.level === level));
+  const g = GAMES[game];
+  $("gameScreen").style.setProperty("--game-color", g.color);
+  $("pageLine").textContent = `pág. ${g.page} · ${g.tagline}`;
+  $("gameTitle").textContent = g.name;
+  document.querySelectorAll(".level-btn").forEach((b) => {
+    const l = b.dataset.level;
+    b.classList.toggle("active", l === level);
+    b.innerHTML = `${LEVEL_SYMBOL[l]} ${LEVEL_LABEL[l]}` +
+      (progress[game][l].wins > 0 ? ' <span class="done-check" aria-hidden="true">✓</span>' : "");
+  });
+  const best = progress[game][level].best;
+  $("bestTime").textContent = best != null ? `Seu melhor tempo neste nível: ◷ ${fmtTime(best)}` : "";
+  $("bestTime").classList.toggle("hidden", best == null);
+  $("howto").textContent = g.howto;
+  $("howtoBox").open = false;
   setMessage("");
   $("boardWrap").innerHTML = ""; $("side").innerHTML = "";
   BUILDERS[game](level);
+  $("eraseBtn").classList.toggle("hidden", !(current.api && current.api.erase));
   startTimer();
+}
+
+function showEndDialog({ win, extraText, revealText }) {
+  const next = LEVELS[LEVELS.indexOf(current.level) + 1];
+  $("winTitle").textContent = win ? "Você conseguiu!" : "Quase lá!";
+  $("winText").textContent = extraText ||
+    (win
+      ? `Você venceu ${GAMES[current.game].name} no nível ${LEVEL_LABEL[current.level]}. O gatinho está orgulhoso! ✿`
+      : "Não foi dessa vez, mas você chegou pertinho. Tenta de novo? ♡");
+  $("winReveal").textContent = revealText || "";
+  $("winReveal").classList.toggle("hidden", !revealText);
+  const best = progress[current.game][current.level].best;
+  $("winTime").textContent = win
+    ? `◷ Tempo: ${fmtTime(current.seconds)}` +
+      (current.isBest ? " · novo recorde! ★" : best != null ? ` · seu recorde: ${fmtTime(best)}` : "")
+    : `◷ Tempo: ${fmtTime(current.seconds)}`;
+  $("winNext").textContent = next ? `Tentar o nível ${LEVEL_LABEL[next]}` : "";
+  $("winNext").classList.toggle("hidden", !next);
+  $("winOverlay").classList.remove("hidden");
+  if (win) launchConfetti();
 }
 function winGame(extraText) {
   if (!current || current.won) return;
   current.won = true; stopTimer();
-  const isBest = recordWin(current.game, current.level, current.seconds);
-  $("winText").textContent = extraText ||
-    `Você venceu ${GAMES[current.game].name} no nível ${LEVEL_LABEL[current.level]}. O gatinho está orgulhoso! 🐾`;
-  $("winTime").textContent = `⏱ Tempo: ${fmtTime(current.seconds)}` +
-    (isBest ? " · novo recorde! 🏆" : ` · seu recorde: ${fmtTime(progress[current.game][current.level].best)}`);
-  $("winOverlay").classList.remove("hidden");
-  launchConfetti();
+  current.isBest = recordWin(current.game, current.level, current.seconds);
+  showEndDialog({ win: true, extraText });
+}
+function loseGame(extraText, revealText) {
+  if (!current || current.won) return;
+  current.won = true; stopTimer();
+  showEndDialog({ win: false, extraText, revealText });
 }
 
 /* confete lilás/rosa/dourado */
@@ -705,7 +738,7 @@ BUILDERS.cruzada = function (level) {
       }
       setTimeout(() => cellEls.forEach((c) => c.classList.remove("wrong", "right")), 1600);
       if (!wrong && !empty) winGame();
-      else setMessage(wrong ? `${wrong} letrinha(s) errada(s) em rosa. Você consegue! 💪`
+      else setMessage(wrong ? `${wrong} letrinha(s) errada(s) em rosa. Você consegue! ★`
                              : `Tudo certo até aqui! Faltam ${empty} casinha(s). ✦`,
                       wrong ? "bad" : "good");
     },
@@ -717,10 +750,11 @@ BUILDERS.cruzada = function (level) {
         : choice(emptyCells);
       values.set(target[0], target[1]); hinted.add(target[0]);
       const [r, c] = target[0].split(",").map(Number); sel = [r, c];
-      paint(); setMessage("Diquinha: revelei uma letrinha em rosa 💗");
+      paint(); setMessage("Diquinha: revelei uma letrinha em rosa ♡");
       maybeWin();
     },
     key(ch) { typeLetter(ch); },
+    erase() { typeLetter(""); },
   };
   paint();
 };
@@ -747,7 +781,7 @@ BUILDERS.caca = function (level) {
   $("boardWrap").appendChild(grid);
 
   const panel = el("div", "panel");
-  panel.appendChild(el("h4", null, "Tema: " + data.theme + " 🐾"));
+  panel.appendChild(el("h4", null, "Tema: " + data.theme + " ✿"));
   const chips = el("div", "chips");
   const chipEls = new Map();
   for (const { word } of shuffle(data.placed)) {
@@ -775,7 +809,7 @@ BUILDERS.caca = function (level) {
     const cells = lineBetween(firstPick, [r, c]);
     cellEls[firstPick[0]][firstPick[1]].classList.remove("pick");
     const start = firstPick; firstPick = null;
-    if (!cells || cells.length < 2) { setMessage("Toque na primeira e na última letra, em linha reta 🐾", "bad"); return; }
+    if (!cells || cells.length < 2) { setMessage("Toque na primeira e na última letra, em linha reta ✿", "bad"); return; }
     const text = cells.map(([rr, cc]) => data.grid[rr][cc]).join("");
     const hit = data.placed.find((p) => !found.has(p.word) &&
       (p.word === text || p.word === [...text].reverse().join("")));
@@ -783,20 +817,20 @@ BUILDERS.caca = function (level) {
       found.add(hit.word);
       hit.cells.forEach(([rr, cc]) => cellEls[rr][cc].classList.add("found"));
       chipEls.get(hit.word).classList.add("found-chip");
-      setMessage(`Achou ${hit.word}! ⭐ Faltam ${data.placed.length - found.size}.`, "good");
+      setMessage(`Achou ${hit.word}! ★ Faltam ${data.placed.length - found.size}.`, "good");
       if (found.size === data.placed.length) winGame();
     } else {
       cells.forEach(([rr, cc]) => cellEls[rr][cc].classList.add("wrong"));
       setTimeout(() => cells.forEach(([rr, cc]) => cellEls[rr][cc].classList.remove("wrong")), 700);
-      setMessage(`"${text}" não está na lista… tenta outra! 💜`, "bad");
+      setMessage(`"${text}" não está na lista… tenta outra! ♡`, "bad");
     }
     void start;
   }
   current.api = {
     check() {
       const left = data.placed.length - found.size;
-      setMessage(left === 0 ? "Você achou todas! 🎉" :
-        `Você já achou ${found.size} de ${data.placed.length}. Faltam ${left} palavrinha(s) escondidas. 🔍`,
+      setMessage(left === 0 ? "Você achou todas! ✦" :
+        `Você já achou ${found.size} de ${data.placed.length}. Faltam ${left} palavrinha(s) escondidas. ⌕`,
         left === 0 ? "good" : "");
       if (left === 0) winGame();
     },
@@ -807,7 +841,10 @@ BUILDERS.caca = function (level) {
       const [r, c] = p.cells[0];
       cellEls[r][c].classList.remove("pulse"); void cellEls[r][c].offsetWidth;
       cellEls[r][c].classList.add("pulse");
-      setMessage(`Diquinha: "${p.word}" começa na casinha piscando ✨`);
+      setMessage(`Diquinha: "${p.word}" começa na casinha piscando ✦`);
+    },
+    erase() {
+      if (firstPick) { cellEls[firstPick[0]][firstPick[1]].classList.remove("pick"); firstPick = null; setMessage(""); }
     },
   };
 };
@@ -889,11 +926,11 @@ function buildFitGame(data, level, opts) {
   }
   function tryPlace(slot, item) {
     if (item.length !== slot.answer.length) {
-      setMessage(`Essa fileira tem ${slot.answer.length} casinhas e "${item}" tem ${item.length}. 🐾`, "bad");
+      setMessage(`Essa fileira tem ${slot.answer.length} casinhas e "${item}" tem ${item.length}. ✿`, "bad");
       return false;
     }
     if (conflicts(slot, item)) {
-      setMessage(`"${item}" não combina com o que já está na grade nessa fileira. Tenta outra! 💜`, "bad");
+      setMessage(`"${item}" não combina com o que já está na grade nessa fileira. Tenta outra! ♡`, "bad");
       return false;
     }
     for (const [s, it] of [...placed]) if (it === item) placed.delete(s);
@@ -956,7 +993,7 @@ function buildFitGame(data, level, opts) {
       if (left === 0 && isComplete()) winGame();
       else setMessage(left > 0
         ? `Faltam encaixar ${left} ${opts.unit}. O que já está na grade combina certinho! ✦`
-        : "Quase lá — confira os cruzamentos. 💜", left > 0 ? "" : "bad");
+        : "Quase lá — confira os cruzamentos. ♡", left > 0 ? "" : "bad");
     },
     hint() {
       const wrongOrEmpty = data.slots.filter((s) => placed.get(s) !== s.answer);
@@ -970,8 +1007,12 @@ function buildFitGame(data, level, opts) {
       placed.set(slot, slot.answer);
       selSlot = slot; selItem = null;
       paint();
-      setMessage(`Diquinha: "${slot.answer}" vai na fileira ${slot.n}${slot.dir === "H" ? "→" : "↓"} 💗`);
+      setMessage(`Diquinha: "${slot.answer}" vai na fileira ${slot.n}${slot.dir === "H" ? "→" : "↓"} ♡`);
       maybeWin();
+    },
+    erase() {
+      if (selSlot && placed.has(selSlot)) { placed.delete(selSlot); paint(); }
+      else if (selItem) { selItem = null; paint(); }
     },
   };
   paint();
@@ -982,7 +1023,7 @@ BUILDERS.numerex = function (level) {
   buildFitGame(data, level, {
     listTitle: "Números para encaixar",
     unit: "número(s)",
-    startMsg: "Toque numa fileira da grade e depois no número que encaixa nela 🔢",
+    startMsg: "Toque numa fileira da grade e depois no número que encaixa nela #",
   });
 };
 BUILDERS.letrex = function (level) {
@@ -995,7 +1036,7 @@ BUILDERS.letrex = function (level) {
   buildFitGame(data, level, {
     listTitle: "Palavras para encaixar",
     unit: "palavra(s)",
-    startMsg: "Toque numa fileira da grade e depois na palavra que encaixa nela 🔤",
+    startMsg: "Toque numa fileira da grade e depois na palavra que encaixa nela Aa",
   });
 };
 
@@ -1065,7 +1106,7 @@ BUILDERS.sudoku = function (level) {
         `<span class="badge${counts[n] === 9 ? " won" : ""}" style="margin:2px">${n}: ${9 - counts[n]}</span>`).join("");
   }
   function put(n) {
-    if (sel < 0 || current.won) { if (sel < 0) setMessage("Toque numa casinha primeiro 🐾"); return; }
+    if (sel < 0 || current.won) { if (sel < 0) setMessage("Toque numa casinha primeiro ✿"); return; }
     if (data.givens[sel]) { setMessage("Esse número já veio prontinho na grade ✦"); return; }
     if (notesMode && n) {
       values[sel] = 0;
@@ -1084,7 +1125,7 @@ BUILDERS.sudoku = function (level) {
     paint();
     if (values.every((v) => v !== 0)) {
       if (sudokuValidComplete(values)) winGame();
-      else setMessage("Grade cheia, mas algum número se repetiu. Toque em Conferir! 🔍", "bad");
+      else setMessage("Grade cheia, mas algum número se repetiu. Toque em Conferir! ⌕", "bad");
     }
   }
   current.api = {
@@ -1098,7 +1139,7 @@ BUILDERS.sudoku = function (level) {
       }
       setTimeout(() => cellEls.forEach((c) => c.classList.remove("wrong", "right")), 1600);
       if (!wrong && !empty) winGame();
-      else setMessage(wrong ? `${wrong} número(s) errado(s) em rosa. Respira e tenta de novo 💜`
+      else setMessage(wrong ? `${wrong} número(s) errado(s) em rosa. Respira e tenta de novo ♡`
                              : `Tudo certo até aqui! Faltam ${empty} casinha(s). ✦`,
                       wrong ? "bad" : "good");
     },
@@ -1112,10 +1153,11 @@ BUILDERS.sudoku = function (level) {
       values[i] = data.solution[i]; notes[i].clear(); sel = i;
       cellEls[i].classList.add("hinted");
       paint();
-      setMessage(`Diquinha: ali vai o ${data.solution[i]} 💗`);
+      setMessage(`Diquinha: ali vai o ${data.solution[i]} ♡`);
       if (values.every((v) => v !== 0) && sudokuValidComplete(values)) winGame();
     },
     key(ch) { if (/^[1-9]$/.test(ch)) put(Number(ch)); else if (ch === "") put(0); },
+    erase() { put(0); },
   };
   paint();
 };
@@ -1154,7 +1196,7 @@ BUILDERS.cripto = function (level) {
     }
   }
   function typeLetter(ch) {
-    if (selCode == null || current.won) { if (selCode == null) setMessage("Toque numa casinha primeiro 🐾"); return; }
+    if (selCode == null || current.won) { if (selCode == null) setMessage("Toque numa casinha primeiro ✿"); return; }
     if (data.given.some((g) => data.codeOf[g] === selCode)) {
       setMessage("Essa letra já veio revelada de presente ✦"); return;
     }
@@ -1170,7 +1212,7 @@ BUILDERS.cripto = function (level) {
     return data.phrase.replace(/[A-Z]/g, (ch) => guess[data.codeOf[ch]] || "·");
   }
   function maybeWin() {
-    if (decoded() === data.phrase) winGame(`A frase era: “${data.phrase}” 🕵️✨`);
+    if (decoded() === data.phrase) winGame(`A frase era: “${data.phrase}” ☾✦`);
   }
   current.api = {
     check() {
@@ -1183,7 +1225,7 @@ BUILDERS.cripto = function (level) {
       }
       setTimeout(() => cellEls.forEach(({ cell }) => cell.classList.remove("wrong", "right")), 1600);
       if (!wrong && !empty) maybeWin();
-      else setMessage(wrong ? "Algumas letras em rosa não combinam… repensa aí 🕵️"
+      else setMessage(wrong ? "Algumas letras em rosa não combinam… repensa aí ☾"
                              : `Caminho certo! Faltam ${empty} letrinha(s). ✦`,
                       wrong ? "bad" : "good");
     },
@@ -1195,10 +1237,11 @@ BUILDERS.cripto = function (level) {
       for (const k of Object.keys(guess)) if (guess[k] === ch) delete guess[k];
       guess[data.codeOf[ch]] = ch; selCode = data.codeOf[ch];
       paint();
-      setMessage(`Diquinha: o número ${data.codeOf[ch]} é a letra ${ch} 💗`);
+      setMessage(`Diquinha: o número ${data.codeOf[ch]} é a letra ${ch} ♡`);
       maybeWin();
     },
     key(ch) { typeLetter(ch); },
+    erase() { typeLetter(""); },
   };
   paint();
 };
@@ -1209,12 +1252,35 @@ BUILDERS.senha = function (level) {
   let guess = Array(data.pegs).fill(null);
   let triesLeft = data.tries;
   let over = false;
+  let mode = "simbolo"; // "simbolo" (★ ♡ ☾ ☀ ✿ ◆) ou "numero" (1 2 3…)
+  const historyData = [];
+
+  const labelFor = (i) => (mode === "numero" ? String(i + 1) : PEG_COLORS[i].symbol);
+  const nameFor = (i) => (mode === "numero" ? `Número ${i + 1}` : PEG_COLORS[i].name);
 
   const board = el("div");
   board.style.minWidth = "min(78vw, 340px)";
+
+  // alternância de modo: símbolos ou números (trocar não reinicia a partida)
+  const modeRow = el("div", "chips");
+  modeRow.style.cssText = "justify-content:center;margin-bottom:14px";
+  const modeBtns = {};
+  [["simbolo", "✦ Símbolos"], ["numero", "123 Números"]].forEach(([m, text]) => {
+    const b = el("button", "chip" + (m === mode ? " sel" : ""), text);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      if (mode === m) return;
+      mode = m;
+      paintAll();
+    });
+    modeBtns[m] = b;
+    modeRow.appendChild(b);
+  });
+  board.appendChild(modeRow);
+
   const currentRow = el("div", "pegs");
   board.appendChild(currentRow);
-  const sendBtn = el("button", "btn btn-primary", "Enviar palpite ⭐");
+  const sendBtn = el("button", "btn btn-primary", "Enviar palpite ★");
   sendBtn.type = "button";
   sendBtn.style.cssText = "display:block;margin:16px auto 4px";
   board.appendChild(sendBtn);
@@ -1224,96 +1290,124 @@ BUILDERS.senha = function (level) {
   $("boardWrap").appendChild(board);
 
   const palettePanel = el("div", "panel");
-  palettePanel.appendChild(el("h4", null, "Cores — toque para montar"));
+  const paletteTitle = el("h4", null, "");
+  palettePanel.appendChild(paletteTitle);
   const palette = el("div", "palette");
-  for (let i = 0; i < data.colors; i++) {
-    const peg = el("button", "peg", PEG_COLORS[i].symbol);
-    peg.type = "button"; peg.title = PEG_COLORS[i].name;
-    peg.setAttribute("aria-label", PEG_COLORS[i].name);
-    peg.style.background = PEG_COLORS[i].css;
-    peg.addEventListener("click", () => {
-      if (over || current.won) return;
-      const slot = guess.indexOf(null);
-      if (slot === -1) { setMessage("Sequência cheia! Toque numa bolinha para trocar, ou envie ⭐"); return; }
-      guess[slot] = i; paint();
-    });
-    palette.appendChild(peg);
-  }
   palettePanel.appendChild(palette);
   $("side").appendChild(palettePanel);
   const histPanel = el("div", "panel");
   histPanel.appendChild(el("h4", null, "Seus palpites"));
   const history = el("div", "history");
-  history.appendChild(el("p", null, "Nenhum palpite ainda. Boa sorte! 🐾"));
   histPanel.appendChild(history);
   $("side").appendChild(histPanel);
 
+  function paintPalette() {
+    paletteTitle.textContent = mode === "numero" ? "Números — toque para montar" : "Símbolos — toque para montar";
+    palette.innerHTML = "";
+    for (let i = 0; i < data.colors; i++) {
+      const peg = el("button", "peg", labelFor(i));
+      peg.type = "button"; peg.title = nameFor(i);
+      peg.setAttribute("aria-label", nameFor(i));
+      peg.style.background = PEG_COLORS[i].css;
+      peg.addEventListener("click", () => {
+        if (over || current.won) return;
+        const slot = guess.indexOf(null);
+        if (slot === -1) { setMessage("Sequência cheia! Toque num espaço para trocar, ou envie ★"); return; }
+        guess[slot] = i; paint();
+      });
+      palette.appendChild(peg);
+    }
+  }
+  function paintHistory() {
+    history.innerHTML = "";
+    if (!historyData.length) {
+      history.appendChild(el("p", null, "Nenhum palpite ainda. Boa sorte! ♡"));
+      return;
+    }
+    historyData.forEach(({ guess: g, exact, colorOnly }) => {
+      const row = el("div", "history-row");
+      const pegs = el("div", "pegs");
+      g.forEach((v) => {
+        const peg = el("span", "peg small", labelFor(v));
+        peg.style.background = PEG_COLORS[v].css; peg.title = nameFor(v);
+        pegs.appendChild(peg);
+      });
+      row.appendChild(pegs);
+      row.appendChild(el("div", "feedback",
+        `${"★".repeat(exact)}${"☆".repeat(colorOnly)}` +
+        `\n${exact} no lugar · ${colorOnly} fora do lugar`));
+      history.appendChild(row);
+    });
+  }
   function paint() {
     currentRow.innerHTML = "";
-    guess.forEach((g, i) => {
-      const peg = el("button", "peg" + (g == null ? " empty" : ""), g == null ? "?" : PEG_COLORS[g].symbol);
-      peg.type = "button";
-      if (g != null) { peg.style.background = PEG_COLORS[g].css; peg.title = PEG_COLORS[g].name; }
-      peg.addEventListener("click", () => { if (!over) { guess[i] = null; paint(); } });
-      currentRow.appendChild(peg);
-    });
+    if (over) {
+      data.secret.forEach((g) => {
+        const peg = el("span", "peg", labelFor(g));
+        peg.style.background = PEG_COLORS[g].css; peg.title = nameFor(g);
+        currentRow.appendChild(peg);
+      });
+    } else {
+      guess.forEach((g, i) => {
+        const peg = el("button", "peg" + (g == null ? " empty" : ""), g == null ? "?" : labelFor(g));
+        peg.type = "button";
+        if (g != null) { peg.style.background = PEG_COLORS[g].css; peg.title = nameFor(g); }
+        peg.addEventListener("click", () => { if (!over) { guess[i] = null; paint(); } });
+        currentRow.appendChild(peg);
+      });
+    }
     triesEl.textContent = over ? "" : `Tentativas restantes: ${triesLeft}`;
     sendBtn.disabled = over;
   }
-  function revealSecret() {
-    currentRow.innerHTML = "";
-    data.secret.forEach((g) => {
-      const peg = el("span", "peg", PEG_COLORS[g].symbol);
-      peg.style.background = PEG_COLORS[g].css; peg.title = PEG_COLORS[g].name;
-      currentRow.appendChild(peg);
-    });
+  function paintAll() {
+    Object.entries(modeBtns).forEach(([m, b]) => b.classList.toggle("sel", m === mode));
+    paintPalette();
+    paintHistory();
+    paint();
   }
   sendBtn.addEventListener("click", () => {
     if (over || current.won) return;
-    if (guess.some((g) => g == null)) { setMessage("Complete todas as bolinhas antes de enviar 🐾", "bad"); return; }
+    if (guess.some((g) => g == null)) { setMessage("Complete todos os espaços antes de enviar ♡", "bad"); return; }
     const { exact, colorOnly } = mastermindScore(data.secret, guess);
     triesLeft--;
-    if (history.querySelector("p")) history.innerHTML = "";
-    const row = el("div", "history-row");
-    const pegs = el("div", "pegs");
-    guess.forEach((g) => {
-      const peg = el("span", "peg small", PEG_COLORS[g].symbol);
-      peg.style.background = PEG_COLORS[g].css; peg.title = PEG_COLORS[g].name;
-      pegs.appendChild(peg);
-    });
-    row.appendChild(pegs);
-    row.appendChild(el("div", "feedback",
-      `${"★".repeat(exact)}${"☆".repeat(colorOnly)}` +
-      `\n${exact} no lugar · ${colorOnly} fora do lugar`));
-    history.prepend(row);
+    historyData.unshift({ guess: [...guess], exact, colorOnly });
+    paintHistory();
     if (exact === data.pegs) {
-      over = true; revealSecret(); triesEl.textContent = "";
-      winGame(`Você desvendou a senha em ${data.tries - triesLeft} tentativa(s)! ⭐🐾`);
+      over = true; paint();
+      winGame(`Você desvendou a senha em ${data.tries - triesLeft} tentativa(s)! ★♡`);
       return;
     }
     if (triesLeft <= 0) {
-      over = true; stopTimer(); revealSecret(); triesEl.textContent = "";
-      setMessage("Acabaram as tentativas! A senha era essa aí em cima. Toque em Novo jogo para tentar de novo 💜", "bad");
+      over = true; paint();
+      loseGame("Acabaram as tentativas! A senha era esta:",
+               data.secret.map((g) => labelFor(g)).join(" "));
       return;
     }
-    setMessage(exact ? `${exact} cor(es) no lugar certinho! Continua ⭐` : "Nenhuma no lugar ainda… ajusta e tenta de novo 💜",
+    setMessage(exact ? `${exact} no lugar certinho! Continua ★` : "Nenhum no lugar ainda… ajusta e tenta de novo ♡",
                exact ? "good" : "");
     guess = Array(data.pegs).fill(null);
     paint();
   });
   current.api = {
     check() {
-      setMessage(`Restam ${triesLeft} tentativa(s). ★ = lugar certo, ☆ = cor certa no lugar errado.`);
+      setMessage(`Restam ${triesLeft} tentativa(s). ★ = lugar certo, ☆ = item certo no lugar errado.`);
     },
     hint() {
       if (over) return;
       const i = rand(data.pegs);
       guess[i] = data.secret[i];
       paint();
-      setMessage(`Diquinha: a posição ${i + 1} é ${PEG_COLORS[data.secret[i]].name} ${PEG_COLORS[data.secret[i]].symbol} 💗`);
+      setMessage(mode === "numero"
+        ? `Diquinha: a posição ${i + 1} é o número ${data.secret[i] + 1} ♡`
+        : `Diquinha: a posição ${i + 1} é ${PEG_COLORS[data.secret[i]].name} ${PEG_COLORS[data.secret[i]].symbol} ♡`);
+    },
+    erase() {
+      if (over) return;
+      const filled = guess.map((g, i) => (g == null ? -1 : i)).filter((i) => i >= 0);
+      if (filled.length) { guess[filled[filled.length - 1]] = null; paint(); }
     },
   };
-  paint();
+  paintAll();
 };
 
 /* ================= ligação da interface ================= */
@@ -1325,11 +1419,18 @@ if (typeof document !== "undefined") {
     $("newBtn").addEventListener("click", () => startGame(current.game, current.level));
     $("checkBtn").addEventListener("click", () => current && current.api && current.api.check());
     $("hintBtn").addEventListener("click", () => current && current.api && current.api.hint());
+    $("eraseBtn").addEventListener("click", () => current && current.api && current.api.erase && current.api.erase());
     document.querySelectorAll(".level-btn").forEach((b) =>
       b.addEventListener("click", () => startGame(current.game, b.dataset.level)));
     $("winAgain").addEventListener("click", () => {
       $("winOverlay").classList.add("hidden");
       startGame(current.game, current.level);
+    });
+    $("winNext").addEventListener("click", () => {
+      const next = LEVELS[LEVELS.indexOf(current.level) + 1];
+      if (!next) return;
+      $("winOverlay").classList.add("hidden");
+      startGame(current.game, next);
     });
     $("winHome").addEventListener("click", goHome);
     document.addEventListener("keydown", (e) => {

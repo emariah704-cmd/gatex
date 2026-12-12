@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gatex — passatempos</title>
-<meta name="description" content="Gatex, sua revista mista de passatempos: palavra cruzada, caça-palavras, Numerex, Letrex, Sudoku, criptograma e senha secreta. Do fácil ao difícil, direto no Safari.">
-<meta name="theme-color" content="#8b6fd8">
+<meta name="description" content="Sua revistinha de passatempos: palavra cruzada, caça-palavras, Numerex, Letrex, Sudoku, criptograma e senha secreta. Do fácil ao difícil, direto no Safari.">
+<meta name="theme-color" content="#f4eefc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,49 +16,55 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
-
-<header class="masthead" id="masthead">
-  <div class="masthead-inner">
-    <img class="logo" src="icon-192.png" alt="Gatinho lilás jogando com uma estrelinha" width="72" height="72">
-    <div class="masthead-text">
-      <p class="kicker">✦ passatempos para toda hora ✦</p>
-      <h1>Gate<span>x</span></h1>
-      <p class="tagline">Palavras, números e um gatinho torcendo por você 🐾</p>
-    </div>
-  </div>
-  <div class="paw-trail" aria-hidden="true"></div>
-</header>
-
 <main id="app">
   <!-- CAPA -->
   <section id="home" class="screen">
-    <div class="cover-stats" id="coverStats" aria-live="polite"></div>
+    <header class="cover-hero">
+      <span class="cover-star star-a" aria-hidden="true">✦</span>
+      <span class="cover-star star-b" aria-hidden="true">★</span>
+      <span class="cover-star star-c" aria-hidden="true">✦</span>
+      <div class="cover-text">
+        <p class="edition-badge">✦ edição fofinha</p>
+        <h1>Sua revistinha de passatempos</h1>
+        <p class="cover-subtitle">Palavra cruzada, caça-palavras, Numerex, Letrex, Sudoku e mais — do fácil ao difícil, com patinhas pelo caminho.</p>
+      </div>
+      <div class="cat-ring" aria-hidden="true">
+        <img src="icon-192.png" alt="" width="150" height="150">
+      </div>
+      <div class="paw-trail" aria-hidden="true"></div>
+    </header>
+
     <div class="game-grid" id="gameGrid"></div>
+
     <footer class="home-foot">
-      <p>Suas vitórias e melhores tempos ficam salvos neste aparelho. 💜</p>
-      <p class="tiny">Dica: no Safari, toque em <strong>Compartilhar</strong> → <strong>Adicionar à Tela de Início</strong> para jogar como um app, sem entrar em conta nenhuma.</p>
+      <p>Feita com carinho para os seus momentos de pausa.</p>
     </footer>
   </section>
 
   <!-- JOGO -->
   <section id="gameScreen" class="screen hidden">
     <div class="game-top">
-      <button class="btn btn-ghost" id="backBtn" type="button">‹ Capa</button>
-      <div class="game-title-wrap">
-        <h2 id="gameTitle">Jogo</h2>
-        <p id="gameSub" class="game-sub"></p>
-      </div>
-      <div class="timer" id="timer" title="Tempo de jogo">⏱ 0:00</div>
+      <button class="btn btn-ghost" id="backBtn" type="button">← Capa</button>
+      <div class="timer" id="timer" title="Tempo de jogo">◷ 0:00</div>
+      <button class="btn btn-ghost" id="newBtn" type="button">↻ Novo</button>
     </div>
+
+    <p class="page-line" id="pageLine"></p>
+    <h2 id="gameTitle">Jogo</h2>
 
     <div class="level-bar" role="tablist" aria-label="Nível de dificuldade">
-      <button type="button" class="level-btn" data-level="facil">🌱 Fácil</button>
-      <button type="button" class="level-btn" data-level="medio">⭐ Médio</button>
-      <button type="button" class="level-btn" data-level="dificil">🔥 Difícil</button>
+      <button type="button" class="level-btn" data-level="facil">♡ Fácil</button>
+      <button type="button" class="level-btn" data-level="medio">★ Médio</button>
+      <button type="button" class="level-btn" data-level="dificil">✦ Difícil</button>
     </div>
 
-    <p class="howto" id="howto"></p>
+    <p class="best-time hidden" id="bestTime"></p>
+
+    <details class="howto-box" id="howtoBox">
+      <summary>Como joga?</summary>
+      <p id="howto"></p>
+    </details>
+
     <div class="message" id="message" aria-live="polite"></div>
 
     <div class="play-area">
@@ -67,23 +73,26 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="btn btn-primary" id="checkBtn">✓ Conferir</button>
-      <button type="button" class="btn btn-soft" id="hintBtn">💡 Diquinha</button>
-      <button type="button" class="btn btn-soft" id="newBtn">↻ Novo jogo</button>
+      <button type="button" class="btn btn-soft" id="hintBtn">✦ diquinha</button>
+      <button type="button" class="btn btn-primary" id="checkBtn">✓ conferir</button>
+      <button type="button" class="btn btn-soft" id="eraseBtn">⌫ apagar</button>
     </div>
   </section>
 </main>
 
-<!-- VITÓRIA -->
+<!-- VITÓRIA / QUASE LÁ -->
 <div class="overlay hidden" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
   <canvas id="confetti"></canvas>
   <div class="win-card">
-    <div class="win-stars" aria-hidden="true">✦ 🐾 ✦</div>
-    <h2 id="winTitle">Você conseguiu! 🎉</h2>
+    <div class="win-cat" aria-hidden="true"><img src="icon-192.png" alt="" width="76" height="76"></div>
+    <div class="win-stars" aria-hidden="true">★</div>
+    <h2 id="winTitle">Você conseguiu!</h2>
     <p id="winText"></p>
+    <p class="win-reveal hidden" id="winReveal"></p>
     <p class="win-time" id="winTime"></p>
     <div class="win-actions">
       <button type="button" class="btn btn-primary" id="winAgain">Jogar de novo</button>
+      <button type="button" class="btn btn-soft hidden" id="winNext"></button>
       <button type="button" class="btn btn-soft" id="winHome">Voltar à capa</button>
     </div>
   </div>

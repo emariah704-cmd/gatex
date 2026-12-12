@@ -1,9 +1,23 @@
-/* Gatex — service worker "network-first":
-   sempre busca a versão nova na rede e só usa o cache se estiver offline.
-   Assim a Mariah nunca fica presa numa versão velha (lição do Studia). */
-const CACHE = "gatex-v1";
-const CORE = ["./", "index.html", "styles.css", "app.js", "manifest.json",
-              "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+/* Gatex — service worker "network-first" com precache completo:
+   na primeira abertura guarda TODOS os arquivos locais (página, estilos,
+   jogos, manifest, ícones e fontes), então depois o Gatex abre e joga
+   sem internet. Com internet, sempre busca a versão nova primeiro,
+   para a Mariah nunca ficar presa numa versão velha (lição do Studia). */
+const CACHE = "gatex-v2";
+const CORE = [
+  "./",
+  "index.html",
+  "styles.css",
+  "app.js",
+  "manifest.json",
+  "icon-192.png",
+  "icon-512.png",
+  "apple-touch-icon.png",
+  "fonts/baloo2-latin.woff2",
+  "fonts/baloo2-latin-ext.woff2",
+  "fonts/nunito-latin.woff2",
+  "fonts/nunito-latin-ext.woff2",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -31,6 +45,8 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match("index.html")))
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("index.html"))
+      )
   );
 });
