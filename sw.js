@@ -3,7 +3,7 @@
    jogos, manifest, ícones e fontes), então depois o Gatex abre e joga
    sem internet. Com internet, sempre busca a versão nova primeiro,
    para a Mariah nunca ficar presa numa versão velha (lição do Studia). */
-const CACHE = "gatex-v2";
+const CACHE = "gatex-v3";
 const CORE = [
   "./",
   "index.html",

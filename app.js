@@ -350,6 +350,8 @@ const PEG_COLORS = [
   { name: "Sol",     css: "#f2994a", symbol: "☀" },
   { name: "Flor",    css: "#38b8b2", symbol: "✿" },
   { name: "Losango", css: "#5aa9e6", symbol: "◆" },
+  { name: "Círculo", css: "#4fbf8f", symbol: "●" },
+  { name: "Triângulo", css: "#e05a6b", symbol: "▲" },
 ];
 function mastermindScore(secret, guess) {
   let exact = 0; const sRest = [], gRest = [];
@@ -361,8 +363,8 @@ function mastermindScore(secret, guess) {
 function generateSenha(level) {
   const cfg = {
     facil:   { pegs: 4, colors: 6, tries: 12 },
-    medio:   { pegs: 4, colors: 6, tries: 10 },
-    dificil: { pegs: 5, colors: 6, tries: 10 },
+    medio:   { pegs: 4, colors: 7, tries: 10 },
+    dificil: { pegs: 5, colors: 8, tries: 10 },
   }[level];
   const secret = Array.from({ length: cfg.pegs }, () => rand(cfg.colors));
   return { ...cfg, secret };
@@ -1113,6 +1115,7 @@ BUILDERS.sudoku = function (level) {
       notes[sel].has(n) ? notes[sel].delete(n) : notes[sel].add(n);
     } else {
       values[sel] = n; notes[sel].clear();
+      cellEls[sel].classList.remove("wrong", "right");
       if (n) { // limpa a nota desse número nas casinhas vizinhas
         const r = Math.floor(sel / 9), c = sel % 9;
         for (let i = 0; i < 81; i++) {
@@ -1130,17 +1133,16 @@ BUILDERS.sudoku = function (level) {
   }
   current.api = {
     check() {
-      let wrong = 0, empty = 0;
+      let wrong = 0, right = 0, empty = 0;
       for (let i = 0; i < 81; i++) {
         cellEls[i].classList.remove("wrong", "right");
         if (!values[i]) empty++;
         else if (!data.givens[i] && values[i] !== data.solution[i]) { wrong++; cellEls[i].classList.add("wrong"); }
-        else if (!data.givens[i]) cellEls[i].classList.add("right");
+        else if (!data.givens[i]) { right++; cellEls[i].classList.add("right"); }
       }
-      setTimeout(() => cellEls.forEach((c) => c.classList.remove("wrong", "right")), 1600);
       if (!wrong && !empty) winGame();
-      else setMessage(wrong ? `${wrong} número(s) errado(s) em rosa. Respira e tenta de novo ♡`
-                             : `Tudo certo até aqui! Faltam ${empty} casinha(s). ✦`,
+      else setMessage(`${right} certo(s) ✓ · ${wrong} errado(s) ✕ · faltam ${empty} casinha(s).` +
+                      (wrong ? " Os errados estão em rosa com ✕ ♡" : " Tudo certo até aqui! ✦"),
                       wrong ? "bad" : "good");
     },
     hint() {

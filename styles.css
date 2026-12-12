@@ -145,8 +145,8 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 .cell.inword{background:var(--lilac-100)}
 .cell.given{background:var(--lilac-100);color:var(--lilac-700)}
 .cell.hinted{color:var(--pink-deep)}
-.cell.wrong{background:#ffe3e8!important;color:var(--bad)}
-.cell.right{background:#dff5ea!important;color:var(--good)}
+.cell.wrong{background:#ffd3dd!important;color:#b3123f;box-shadow:inset 0 0 0 2px #e05a6b}
+.cell.right{background:#c9f2dc!important;color:#0d7a4a;box-shadow:inset 0 0 0 2px #2fae72}
 .cell.found{background:#fff3d6!important;color:#9a6b12;border-color:var(--gold)}
 .cell.pick{background:var(--lilac-200)}
 .cell.pulse{animation:pulse .55s ease 3}
@@ -244,3 +244,6 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
   .game-card{padding:20px 16px 16px}
   .page-seal{top:18px;right:12px}
 }
+
+.cell.wrong::after{content:"✕";position:absolute;top:0;right:2px;font-size:.62rem;font-weight:900;color:#b3123f;line-height:1.2}
+.cell.right::after{content:"✓";position:absolute;top:0;right:2px;font-size:.62rem;font-weight:900;color:#0d7a4a;line-height:1.2}
