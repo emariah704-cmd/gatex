@@ -744,6 +744,31 @@ const ADEDONHA_TEMAS = [
     "Frase pra terminar namoro",
     "Coisa que a gente guarda e nunca usa"
 ];
+function adedonhaMotivo(resposta, letter, tema) {
+  const r = (resposta || "").trim();
+  if (!r) return "em branco";
+  if (r.length < 3) return "curtinha demais";
+  const norm = r.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  if (norm[0] !== letter) return `não começa com ${letter}`;
+  if (!/[AEIOU]/.test(norm)) return "sem vogal";
+  if (!adedonhaValida(r, letter, tema)) return "não combina com o tema";
+  return "";
+}
+
+const ADEDONHA_GATO_FRASES = {"A": ["Acordar cedo no domingo", "Arroz com feijão da vó", "Abraço apertado", "Amigo que some no rolê", "Atrasar e culpar o trânsito", "Ar condicionado no talo", "Açaí com leite ninho", "Aniversário surpresa"], "B": ["Banho de chuva", "Bolo de cenoura com chocolate", "Brigar pelo controle da TV", "Beijo na testa", "Bolsa cheia de tranqueira", "Bater o dedinho na quina", "Brigadeiro de colher", "Barulho de obra às 7h"], "C": ["Café passado na hora", "Churrasco de domingo", "Chorar vendo filme", "Celular descarregando na rua", "Comer pizza fria de manhã", "Cantar no chuveiro", "Conta que chegou mais cara", "Cochilo depois do almoço"], "D": ["Dormir até tarde", "Dançar sem saber a letra", "Dinheiro achado no bolso", "Dar risada na hora errada", "Doce de leite na colher", "Despertador tocando de novo", "Dieta que começa segunda", "Dente doendo no feriado"], "E": ["Esquecer o guarda-chuva", "Espelho do elevador", "Estudar na véspera da prova", "Escondidinho de carne seca", "Elogio inesperado", "Esperar o ônibus lotado", "Escova de dentes velha", "Enjoar da mesma música"], "F": ["Festa junina da escola", "Feijoada de sábado", "Falar sozinha em casa", "Fila do banco", "Farofa crocante", "Foto tremida do rolê", "Friozinho com cobertor", "Fofoca contada pela metade"], "G": ["Gato dormindo no meu lugar", "Goiabada com queijo", "Guardar pote de sorvete com feijão", "Gastar o salário no pix", "Gritar gol do vizinho", "Geladeira vazia no domingo", "Gente que mastiga alto", "Guardar roupa pra ocasião especial"], "H": ["Hoje eu começo a academia", "História contada três vezes", "Hambúrguer com batata frita", "Hora extra não paga", "Hoje não, obrigada", "Hálito de alho no almoço", "Hoje eu mereço um docinho", "Humor de segunda-feira"], "I": ["Ir ao mercado com fome", "Iogurte vencido na geladeira", "Internet caindo no final do filme", "Ignorar a notificação", "Ir de pijama até a padaria", "Inventar desculpa pra faltar", "Irmão que pega minha roupa", "Ilusão de que vou economizar"], "L": ["Lasanha de domingo", "Lavar louça ouvindo música", "Ligar pra mãe do nada", "Limão na caipirinha", "Ler a mensagem e esquecer de responder", "Lanche da tarde caprichado", "Luz acesa esquecida", "Lembrar de vergonha antiga no banho"], "M": ["Miojo de madrugada", "Mãe chamando pelo nome completo", "Música grudada na cabeça", "Mandar áudio de cinco minutos", "Mesa posta pra visita", "Medo de barata voadora", "Manhã de sábado sem despertador", "Morder a língua comendo"], "N": ["Nunca mais eu bebo", "Namorar o travesseiro", "Não sei, só sei que foi assim", "Nuvem com formato de bicho", "Ninguém me chama pro rolê", "Nova temporada da série favorita", "Não aguento mais esse calor", "Nostalgia de desenho antigo"], "O": ["Ovo frito com arroz", "Ouvir a mesma história da tia", "Orelha quente de vergonha", "Olhar a geladeira sem fome", "Odeio acordar com barulho", "Oferta imperdível que era cilada", "Ovo de páscoa escondido", "Ouvir meu nome na rua"], "P": ["Pão de queijo quentinho", "Pedir desculpa sem ter culpa", "Praia no feriado lotada", "Pipoca com manteiga", "Pisar descalça no chão gelado", "Prometer que vou dormir cedo", "Parente perguntando do namoro", "Pizza de ontem no café da manhã"], "R": ["Rir até a barriga doer", "Roupa nova pra ficar em casa", "Reclamar do calor e do frio", "Remédio amargo", "Responder tudo bem querendo chorar", "Risoto de camarão", "Roubar batata frita do prato alheio", "Relógio despertando no sonho"], "S": ["Sorvete derretendo na mão", "Sexta-feira finalmente", "Saudade de comida da vó", "Sair sem guarda-chuva e chover", "Segredo contado pra todo mundo", "Sopa no friozinho", "Soneca de vinte minutos que vira três horas", "Sair de casa e voltar pra conferir a porta"], "T": ["Tapioca com queijo coalho", "Tropeçar na frente de todo mundo", "Tomar banho e esquecer a toalha", "Tia perguntando quando casa", "Trabalhar no feriado", "Torta de limão azedinha", "Tentar não rir na hora séria", "Telefone tocando e eu fingindo que não vi"], "V": ["Viajar sem roteiro", "Vergonha de cair na rua", "Vontade de doce depois do almoço", "Vizinho ouvindo música alta", "Vestir a roupa do avesso", "Viver de delivery na sexta", "Volta por cima depois do fora", "Vinho barato com as amigas"]};
+const ADEDONHA_GATO_CLASSICOS = {"Nome": {"A": "Ana", "B": "Beatriz", "C": "Clara", "D": "Daniela", "E": "Eduarda", "F": "Fernanda", "G": "Gabriela", "H": "Helena", "I": "Isabela", "L": "Larissa", "M": "Mariah", "N": "Natália", "O": "Olívia", "P": "Patrícia", "R": "Rafaela", "S": "Sophia", "T": "Thais", "V": "Valentina"}, "Animal": {"A": "Arara", "B": "Baleia", "C": "Cachorro", "D": "Doninha", "E": "Elefante", "F": "Formiga", "G": "Gato", "H": "Hipopótamo", "I": "Iguana", "L": "Leão", "M": "Macaco", "N": "Narval", "O": "Onça", "P": "Pato", "R": "Raposa", "S": "Sapo", "T": "Tartaruga", "V": "Vaca"}, "Fruta": {"A": "Abacaxi", "B": "Banana", "C": "Caju", "D": "Damasco", "E": "Embaúba", "F": "Figo", "G": "Goiaba", "H": "Hortelã", "I": "Ingá", "L": "Laranja", "M": "Manga", "N": "Nectarina", "O": "Oiti", "P": "Pera", "R": "Romã", "S": "Siriguela", "T": "Tangerina", "V": "Vergamota"}, "Cor": {"A": "Azul", "B": "Branco", "C": "Cinza", "D": "Dourado", "E": "Esmeralda", "F": "Ferrugem", "G": "Grafite", "H": "Hortelã", "I": "Índigo", "L": "Lilás", "M": "Marrom", "N": "Negro", "O": "Ocre", "P": "Preto", "R": "Rosa", "S": "Salmão", "T": "Turquesa", "V": "Verde"}, "CEP (país, cidade, bairro…)": {"A": "Argentina", "B": "Brasil", "C": "Copacabana", "D": "Dinamarca", "E": "Espanha", "F": "França", "G": "Grécia", "H": "Holanda", "I": "Itália", "L": "Lisboa", "M": "México", "N": "Noruega", "O": "Osasco", "P": "Paris", "R": "Rio de Janeiro", "S": "São Paulo", "T": "Tóquio", "V": "Veneza"}, "Objeto": {"A": "Abajur", "B": "Bolsa", "C": "Celular", "D": "Dado", "E": "Espelho", "F": "Fogão", "G": "Geladeira", "H": "Helicóptero de brinquedo", "I": "Impressora", "L": "Livro", "M": "Mesa", "N": "Notebook", "O": "Óculos", "P": "Panela", "R": "Relógio", "S": "Sofá", "T": "Televisão", "V": "Violão"}, "Profissão": {"A": "Advogada", "B": "Bombeira", "C": "Cozinheira", "D": "Dentista", "E": "Engenheira", "F": "Farmacêutica", "G": "Garçonete", "H": "Historiadora", "I": "Ilustradora", "L": "Livraria", "M": "Médica", "N": "Nutricionista", "O": "Ourives", "P": "Professora", "R": "Repórter", "S": "Soldadora", "T": "Tradutora", "V": "Veterinária"}, "Comida": {"A": "Arroz carreteiro", "B": "Brigadeiro", "C": "Coxinha", "D": "Doce de leite", "E": "Escondidinho", "F": "Feijoada", "G": "Galinhada", "H": "Hambúrguer", "I": "Iogurte", "L": "Lasanha", "M": "Miojo", "N": "Nhoque", "O": "Omelete", "P": "Pizza", "R": "Risoto", "S": "Sopa", "T": "Tapioca", "V": "Vatapá"}};
+function adedonhaGatoRespostas(data, level) {
+  const total = data.temas.length;
+  const preenche = { mfacil: total - 1, facil: total - 1, medio: total - 1, dificil: total - 1, expert: total }[level];
+  const frases = shuffle(ADEDONHA_GATO_FRASES[data.letter] || []);
+  let fi = 0;
+  return data.temas.map((tema, ix) => {
+    if (ix >= preenche) return "";
+    const classico = (ADEDONHA_GATO_CLASSICOS[tema] || {})[data.letter];
+    if (classico) return classico;
+    return frases[fi++] || "";
+  });
+}
 function generateAdedonha(level) {
   const cfg = { mfacil: [4, 120], facil: [5, 90], medio: [6, 75], dificil: [7, 60], expert: [8, 45] }[level];
   const letter = choiceFresh("adedonha-letra", "ABCDEFGHILMNOPRSTV".split(""));
@@ -2483,6 +2508,23 @@ BUILDERS.adedonha = function (level) {
       return true;
     }).length;
     const pontos = validas * 10 + (byKitty ? 0 : left);
+    const gatoRespostas = adedonhaGatoRespostas(data, level);
+    const conf = el("div", "adedonha-confere");
+    conf.appendChild(el("h4", null, "Conferência ✋"));
+    const seenConf = new Set();
+    inputs.forEach((inp, ix) => {
+      const tema = data.temas[ix];
+      let motivo = adedonhaMotivo(inp.value, data.letter, tema);
+      const k = inp.value.trim().toUpperCase();
+      if (!motivo && seenConf.has(k)) motivo = "resposta repetida";
+      if (!motivo) seenConf.add(k);
+      const row = el("div", "adedonha-confere-row " + (motivo ? "bad" : "ok"));
+      const gato = gatoRespostas[ix];
+      const igual = !motivo && gato && inp.value.trim().toUpperCase() === gato.toUpperCase();
+      row.textContent = `${motivo ? "✕" : "✓"} ${tema} — Você: ${inp.value.trim() || "—"} ${motivo ? `(${motivo} · 0 pts)` : igual ? "(igual ao gatinho · 5 pts)" : "(10 pts)"} · Gatinho: ${gato || "cochilou nessa 🐾"}`;
+      conf.appendChild(row);
+    });
+    board.appendChild(conf);
     if (!byKitty && validas === data.temas.length) {
       winGame(`STOP! Você preencheu os ${data.temas.length} temas com a letra ${data.letter} e fez ${pontos} pontos, antes do gatinho! ✋★`);
     } else if (!byKitty && validas >= Math.ceil(data.temas.length / 2)) {
