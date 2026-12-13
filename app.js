@@ -2385,7 +2385,7 @@ BUILDERS.bingo = function (level) {
     board.appendChild(grid);
     const cells = [];
     card.forEach((item, i) => {
-      const cell = el("button", "bingo-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : label(item));
+      const cell = el("button", "bingo-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : item);
       if (i !== 12 && SYMBOL_COLORS[item]) cell.style.color = SYMBOL_COLORS[item];
       cell.type = "button";
       cell.addEventListener("click", () => tapCell(ci, i));
@@ -2404,7 +2404,7 @@ BUILDERS.bingo = function (level) {
     panel.appendChild(status);
     $("side").appendChild(panel);
     const cells = card.map((item, i) => {
-      const cell = el("span", "bingo-cat-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : label(item));
+      const cell = el("span", "bingo-cat-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : item);
       if (i !== 12 && SYMBOL_COLORS[item]) cell.style.color = SYMBOL_COLORS[item];
       grid.appendChild(cell);
       return cell;
