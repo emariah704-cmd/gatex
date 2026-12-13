@@ -1257,6 +1257,12 @@ const GAMES = {
   diferencas:{ icon: "◐", name: "Ache as Diferenças", page: 52, color: "#2a9d8f",
                tagline: "Duas imagens, olhinhos de águia",
                howto: "Compare as duas ilustrações e toque nas diferenças em qualquer uma delas. Cada acerto fica circulado nas duas. Tocar onde não tem diferença conta erro: Muito Fácil 5 diferenças e 5 erros, Fácil 5 e 3, Médio 7 e 3, Difícil 10 e 3, Expert 10 e só 2 erros!" },
+  desafios:  { icon: "Ψ", name: "Desafios Mentais", page: 56, color: "#4361ee",
+               tagline: "Pegadinhas e enigmas pra pensar antes de responder",
+               howto: "10 desafios rápidos por partida: atenção, lógica, pegadinhas matemáticas, enigmas, interpretação e visual — misturado ou por categoria. Acerto vale 100 pontos mais bônus de rapidez, e a explicação aparece depois de responder. Acertando 6 ou mais, você vence!" },
+  detetive:  { icon: "⌕", name: "Casos de Detetive", page: 60, color: "#8a5a3b",
+               tagline: "Pistas, suspeitos e um mistério pra resolver",
+               howto: "Escolha um caso do arquivo, leia a história, conheça os suspeitos e examine as pistas quantas vezes quiser. Depois responda quem foi, o que aconteceu e qual pista importava. Diquinha custa 30 pontos e caso resolvido ganha carimbo de concluído!" },
 };
 
 /* ================= estado da tela ================= */
@@ -3191,6 +3197,262 @@ BUILDERS.diferencas = function (level) {
       const i = choice(left); mark(i, "hinted");
       setMessage("Diquinha: olha onde piscou em dourado ✦");
       setTimeout(paint, 1600);
+    },
+  };
+};
+
+/* ================= Desafios Mentais ================= */
+const MENTAL_CATS = ["Misturado","Atenção","Lógica","Pegadinhas","Enigmas","Interpretação","Visual"];
+/* [categoria, nível 1-5, pergunta, opções, índice certo, explicação] */
+const MENTAL_BANK = [
+["Atenção",1,"Quantas letras tem a palavra GATINHO?",["6","7","8","9"],1,"G-A-T-I-N-H-O: 7 letras."],
+["Atenção",1,"Na frase “a gata dorme”, quantas vezes aparece a letra A?",["2","3","4","5"],2,"A gata dorme: a, g-a-t-a = 4 vezes."],
+["Lógica",1,"Qual número completa: 2, 4, 6, 8, ___?",["9","10","11","12"],1,"Sobe de 2 em 2: 10."],
+["Pegadinhas",1,"Um fazendeiro tem 17 ovelhas e todas, menos 9, fogem. Quantas ficam?",["8","9","17","0"],1,"“Todas, menos 9” = ficam 9."],
+["Enigmas",1,"O que é, o que é: tem dentes mas não morde?",["Pente","Garfo","Cachorro","Serra"],0,"O pente tem dentes e não morde."],
+["Interpretação",1,"Maria tem 3 irmãs. Cada irmã tem 1 irmão. Quantos irmãos Maria tem?",["1","2","3","4"],0,"É o mesmo irmão para todas: 1."],
+["Visual",1,"Qual símbolo é diferente dos outros? ★ ★ ☆ ★",["Primeiro","Segundo","Terceiro","Quarto"],2,"O terceiro é ☆, vazado."],
+["Atenção",2,"Quantos meses têm 28 dias?",["1","2","6","12"],3,"Todos os meses têm pelo menos 28 dias."],
+["Lógica",2,"Se hoje é quarta, que dia será daqui a 10 dias?",["Sexta","Sábado","Domingo","Segunda"],1,"10 dias = 1 semana + 3: quarta + 3 = sábado."],
+["Pegadinhas",2,"Quanto é metade de 2 + 2?",["2","3","4","1"],1,"Metade de 2 é 1; 1 + 2 = 3."],
+["Enigmas",2,"Quanto mais você tira, maior eu fico. O que sou?",["Buraco","Bolo","Rio","Sombra"],0,"Tirar terra deixa o buraco maior."],
+["Interpretação",2,"Um trem elétrico vai para o norte. Para onde vai a fumaça?",["Sul","Norte","Leste","Não tem fumaça"],3,"Trem elétrico não solta fumaça."],
+["Visual",2,"Complete: ● ○ ● ○ ● ___",["●","○","■","▲"],1,"Alterna cheio e vazio: ○."],
+["Atenção",2,"Na palavra PARALELEPÍPEDO, quantas letras E existem?",["2","3","4","5"],1,"Paral-E-l-E-píp-E-do: 3 letras E."],
+["Lógica",3,"Qual completa: 1, 1, 2, 3, 5, 8, ___?",["11","12","13","15"],2,"Cada um soma os dois anteriores: 5+8=13."],
+["Pegadinhas",3,"Um tijolo pesa 1 kg mais meio tijolo. Quanto pesa o tijolo?",["1 kg","1,5 kg","2 kg","2,5 kg"],2,"Se meio tijolo = 1 kg, o tijolo inteiro = 2 kg."],
+["Enigmas",3,"Tenho cidades sem casas, rios sem água e florestas sem árvores. O que sou?",["Sonho","Mapa","Livro","Espelho"],1,"É um mapa."],
+["Interpretação",3,"O pai de Ana tem 5 filhas: Nana, Nene, Nini, Nono e...?",["Nunu","Ana","Nana de novo","Maria"],1,"A quinta filha é a própria Ana."],
+["Visual",3,"Quantos triângulos há num quadrado dividido pelas duas diagonais?",["4","6","8","5"],2,"4 pequenos + 4 formados por duas metades = 8."],
+["Atenção",3,"Se você tem 3 maçãs e tira 2, com quantas fica?",["1","2","3","5"],1,"Você fica com as 2 que tirou."],
+["Lógica",4,"Três gatos pegam três ratos em três minutos. Quanto tempo 100 gatos levam para pegar 100 ratos?",["100 min","3 min","30 min","1 min"],1,"Cada gato pega 1 rato em 3 minutos."],
+["Pegadinhas",4,"Um relógio atrasa 5 min por hora. Em 12 horas, quanto atrasou?",["30 min","45 min","60 min","12 min"],2,"5 × 12 = 60 minutos."],
+["Enigmas",4,"O que sobe e nunca desce?",["Fumaça","Idade","Balão","Sol"],1,"A idade só sobe."],
+["Interpretação",4,"Numa corrida, você ultrapassa o segundo colocado. Em que posição fica?",["Primeiro","Segundo","Terceiro","Último"],1,"Você ocupa o lugar dele: segundo."],
+["Visual",4,"Complete: ▲ △ ▲▲ △△ ▲▲▲ ___",["△△△","▲▲▲▲","△","▲"],0,"A quantidade cresce e alterna cheio/vazio: △△△."],
+["Atenção",4,"Quantas letras tem o alfabeto português sem contar vogais?",["21","26","20","16"],0,"26 letras − 5 vogais = 21."],
+["Lógica",5,"Se 5 máquinas fazem 5 peças em 5 minutos, quanto tempo 100 máquinas levam para 100 peças?",["100 min","5 min","20 min","1 min"],1,"Cada máquina faz 1 peça em 5 minutos."],
+["Pegadinhas",5,"Um lago dobra de tamanho todo dia e cobre tudo em 48 dias. Em que dia cobre metade?",["24","36","47","46"],2,"No dia seguinte dobra e cobre tudo: dia 47."],
+["Enigmas",5,"Quem me faz não me usa; quem me usa não me vê. O que sou?",["Caixão","Espelho","Relógio","Chave"],0,"O caixão, na charada clássica."],
+["Interpretação",5,"Antes do Everest ser descoberto, qual era a montanha mais alta do mundo?",["K2","Everest","Aconcágua","Nenhuma"],1,"O Everest já era o mais alto, só não tinha sido descoberto."],
+["Visual",5,"Numa fileira: ♡ ★ ♡ ★★ ♡ ★★★ ♡ ___",["★★★★","♡♡","★","♡"],0,"As estrelas crescem: 1, 2, 3, 4."],
+["Atenção",5,"Quantos segundos há em 2 horas e meia?",["7500","9000","3600","7200"],1,"2,5 × 3600 = 9000 segundos."],
+["Lógica",1,"Qual palavra não combina: maçã, banana, cenoura, uva?",["Maçã","Banana","Cenoura","Uva"],2,"Cenoura é legume; as outras são frutas."],
+["Enigmas",1,"O que é que cai em pé e corre deitado?",["Chuva","Rio","Vento","Neve"],0,"A chuva cai em pé e corre deitada."],
+["Pegadinhas",1,"Se um avião cai na fronteira, onde enterram os sobreviventes?",["Nos dois países","Não enterram","No país de origem","Na fronteira"],1,"Sobreviventes não são enterrados."],
+["Visual",1,"Qual é o próximo: 1 ★, 2 ★★, 3 ★★★, 4 ___",["★★★★","★★","★","★★★★★"],0,"O número indica a quantidade de estrelas."],
+["Interpretação",2,"Quantos animais Moisés levou na arca de cada espécie?",["2","7","Nenhum, era Noé","1"],2,"A arca era de Noé, não de Moisés."],
+["Lógica",2,"Ana é mais alta que Bia. Bia é mais alta que Cida. Quem é a mais baixa?",["Ana","Bia","Cida","Não dá pra saber"],2,"Cida é a mais baixa das três."],
+["Atenção",3,"Conte os F: “FINISHED FILES ARE THE RESULT OF YEARS OF SCIENTIFIC STUDY” — quantos?",["3","4","5","6"],2,"São 6 letras F (o OF também conta!)."],
+["Enigmas",3,"Tenho chaves mas não abro portas. O que sou?",["Piano","Cofre","Mapa","Relógio"],0,"O piano tem teclas/chaves e não abre portas."],
+["Pegadinhas",3,"Você entra numa sala escura com um fósforo. Há vela, lamparina e fogueira. O que acende primeiro?",["Vela","Lamparina","Fogueira","O fósforo"],3,"Primeiro você acende o fósforo."],
+["Visual",3,"Qual forma completa: ■ □ ■ □ ___",["■","□","●","▲"],0,"Alterna cheio e vazio: ■."],
+["Lógica",4,"Numa fila, João é o 5º da frente e o 5º de trás. Quantas pessoas há?",["10","9","11","8"],1,"4 na frente + João + 4 atrás = 9."],
+["Interpretação",4,"Um médico diz: “tome 3 comprimidos, um a cada meia hora”. Quanto tempo até o último?",["1h30","1 hora","30 min","2 horas"],1,"0min, 30min, 60min: 1 hora."],
+["Atenção",5,"Quantos 9 existem de 1 a 100?",["10","19","20","11"],2,"São 20: dez nas unidades e dez nas dezenas."],
+["Enigmas",2,"O que tem cabeça e cauda, mas não tem corpo?",["Moeda","Cobra","Prego","Peixe"],0,"A moeda tem cara/cabeça e coroa/cauda."],
+["Pegadinhas",2,"O que pesa mais: 1 kg de ferro ou 1 kg de algodão?",["Ferro","Algodão","Iguais","Depende"],2,"Os dois pesam 1 kg."],
+["Visual",2,"Quantos lados tem um hexágono?",["5","6","7","8"],1,"Hexa = 6 lados."],
+["Lógica",3,"Se ontem foi amanhã, hoje seria sexta. Que dia é hoje?",["Quarta","Quinta","Sexta","Domingo"],0,"Hoje é quarta: ontem (terça) seria amanhã de segunda... conferindo: se hoje fosse sexta, ontem quinta = amanhã de quarta. Logo hoje é quarta."],
+["Interpretação",5,"Uma menina tem tantos irmãos quanto irmãs. Cada irmão tem metade de irmãos em relação às irmãs. Quantos filhos são?",["5","6","7","8"],2,"4 irmãs e 3 irmãos = 7 filhos."],
+];
+BUILDERS.desafios = function (level) {
+  const lvl = LEVELS.indexOf(level) + 1;
+  let cat = localStorage.getItem("gatexDesafiosCat") || "Misturado";
+  const wrap = el("div", "mental-wrap");
+  const cats = el("div", "mental-cats");
+  const card = el("div", "mental-card");
+  wrap.append(cats, card);
+  $("boardWrap").appendChild(wrap);
+  $("side").innerHTML = `<div class="side-card"><h3>Desafios Mentais</h3><p>10 desafios por partida, do jeitinho dos vídeos: atenção, lógica, pegadinhas, enigmas, interpretação e visual. Acerto vale 100 pontos, com bônus de rapidez. A explicação aparece depois de responder ♡</p></div>`;
+  let questions = [], idx = 0, score = 0, hits = 0, answered = false, qStart = 0;
+  function start() {
+    let pool = MENTAL_BANK.filter((q) => (cat === "Misturado" || q[0] === cat) && Math.abs(q[1] - lvl) <= 1);
+    if (pool.length < 10) pool = MENTAL_BANK.filter((q) => cat === "Misturado" || q[0] === cat);
+    if (pool.length < 10) pool = MENTAL_BANK.slice();
+    questions = shuffle(pool).slice(0, 10);
+    idx = 0; score = 0; hits = 0;
+    paintCats(); paintQ();
+  }
+  function paintCats() {
+    cats.innerHTML = "";
+    MENTAL_CATS.forEach((c) => {
+      const b = el("button", "btn btn-soft mental-cat" + (c === cat ? " active" : ""), c);
+      b.type = "button";
+      b.addEventListener("click", () => { cat = c; try { localStorage.setItem("gatexDesafiosCat", c); } catch (e) {} start(); });
+      cats.appendChild(b);
+    });
+  }
+  function paintQ() {
+    answered = false; qStart = Date.now();
+    const q = questions[idx];
+    card.innerHTML = "";
+    card.appendChild(el("p", "mental-meta", `${q[0]} · Desafio ${idx + 1} de ${questions.length} · ★ ${score} pontos · ✓ ${hits}`));
+    card.appendChild(el("h3", "mental-q", q[2]));
+    const opts = el("div", "mental-opts");
+    q[3].forEach((opt, i) => {
+      const b = el("button", "btn mental-opt", opt);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        if (answered) return; answered = true;
+        const right = i === q[4];
+        const secs = (Date.now() - qStart) / 1000;
+        if (right) { hits++; score += 100 + Math.max(0, 50 - Math.floor(secs) * 5); }
+        [...opts.children].forEach((c, j) => {
+          c.classList.toggle("right", j === q[4]);
+          c.classList.toggle("wrong", j === i && !right);
+          c.disabled = true;
+        });
+        const fb = el("p", "mental-feedback " + (right ? "ok" : "no"),
+          (right ? "✓ Acertou! " : "✕ Não foi dessa vez. ") + q[5]);
+        card.appendChild(fb);
+        const next = el("button", "btn btn-primary mental-next", idx + 1 < questions.length ? "Próximo desafio →" : "Ver resultado ★");
+        next.type = "button";
+        next.addEventListener("click", () => {
+          idx++;
+          if (idx < questions.length) paintQ();
+          else if (hits >= 6) winGame(`Você acertou ${hits} de ${questions.length} desafios e fez ${score} pontos! Cérebro afiadíssimo ★`);
+          else loseGame(`Você acertou ${hits} de ${questions.length} e fez ${score} pontos. Jogar de novo pra melhorar? ♡`);
+        });
+        card.appendChild(next);
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+  }
+  start();
+  current.api = {
+    check() { setMessage(`Desafio ${Math.min(idx + 1, questions.length)} de ${questions.length} · ${hits} acerto(s) · ${score} pontos ★`); },
+    hint() { setMessage("Diquinha: lê o enunciado devagarinho — a pegadinha mora nos detalhes ♡"); },
+  };
+};
+
+/* ================= Casos de Detetive ================= */
+/* caso: [nível, título, tipo, história, suspeitos[[nome,desc]], pistas[], perguntas[[pergunta,opções,certa]], solução] */
+const DETECTIVE_CASES = [
+[1,"O bolo desaparecido","Mistério dos objetos","Na festa da vovó, o bolo de morango sumiu da mesa antes dos parabéns. Restou só um pratinho com farelos e uma pegada de patinha.",
+[["Mimi, a gatinha","Dormia no sofá, com o focinho limpinho"],["Totó, o cachorro","Estava no quintal, com a pata suja de terra"],["Luna, a prima","Filmava a festa o tempo todo"]],
+["O pratinho tinha farelos e uma pegada de patinha pequena.","Mimi dormia no sofá e estava limpinha.","A câmera da Luna mostra Totó entrando pela porta dos fundos.","Havia morangos no focinho do Totó."],
+[["Quem pegou o bolo?",["Mimi","Totó","Luna"],1],["Qual pista entrega o culpado?",["A pegada e os morangos no focinho","O sofá","A câmera desligada"],0]],
+"Totó entrou pela porta dos fundos, pegou o bolo e deixou pegada e morangos no focinho."],
+[1,"O bilhete na biblioteca","Código secreto","Um bilhete apareceu dentro de um livro: “★ ♡ ★ = GATO”. Outro dizia: “♡ ★ = ?”. A bibliotecária quer saber a palavra.",
+[["Ana","Adora códigos"],["Beto","Prefere quadrinhos"],["Clara","Organiza as prateleiras"]],
+["★ ♡ ★ forma GATO: a primeira e a última letras são iguais.","Em GATO, ★ = G e também O? Não: símbolos iguais são letras iguais.","♡ é a segunda letra de GATO.","A segunda letra de GATO é A."],
+[["O que significa ♡ ★?",["AG","GA","AO"],0],["Qual símbolo é a letra A?",["★","♡","Nenhum"],1]],
+"Em GATO, ♡ = A e ★ aparece nas pontas; ♡ ★ lê-se AG."],
+[2,"Etiquetas trocadas","Quem foi?","Na exposição da escola, as etiquetas do girassol e da violeta amanheceram trocadas. Só uma pessoa ficou sozinha na sala.",
+[["Pedro","Regou as plantas às 8h, com a turma"],["Sofia","Ficou sozinha arrumando a sala às 9h"],["Rafa","Chegou às 10h, com os visitantes"]],
+["As etiquetas foram trocadas entre 8h30 e 9h30.","Pedro saiu às 8h15 com a turma.","Rafa só chegou às 10h.","Sofia ficou sozinha na sala às 9h e admitiu que derrubou as etiquetas e recolocou sem olhar."],
+[["Quem trocou as etiquetas?",["Pedro","Sofia","Rafa"],1],["Foi de propósito?",["Sim, maldade","Não, foi sem querer","Ninguém sabe"],1]],
+"Sofia derrubou as etiquetas e recolocou trocadas sem perceber."],
+[2,"Quem está mentindo?","Quem está mentindo?","O guarda-chuva lilás sumiu do cabide. Três pessoas estavam na sala.",
+[["Marta","“Não saí da sala nem um minuto.”"],["Igor","“Vi a Marta sair às 15h com algo lilás.”"],["Duda","“O guarda-chuva estava no cabide às 14h50.”"]],
+["O relógio da sala parou às 15h05, quando a porta bateu.","Igor estava no corredor e viu Marta sair.","Duda saiu às 14h55 e o guarda-chuva ainda estava lá.","Marta diz que nunca saiu, mas a porta bateu às 15h05."],
+[["Quem está mentindo?",["Marta","Igor","Duda"],0],["A que horas Marta saiu?",["14h50","15h05","16h"],1]],
+"Marta saiu às 15h05 com o guarda-chuva; o relógio parado e o depoimento de Igor provam."],
+[3,"O presente da festa junina","Linha do tempo","O presente da quadrilha sumiu da barraca entre 19h e 20h.",
+[["João","“Estive dançando das 19h às 20h.”"],["Maria","“Fui à barraca às 19h30 buscar pipoca.”"],["Zé","“Vi o presente na barraca às 19h45.”"],["Ana","“A barraca fechou às 20h.”"]],
+["A foto da quadrilha das 19h40 mostra João e Maria dançando.","Zé viu o presente às 19h45.","Às 19h50, o vento derrubou a toalha da barraca.","O presente foi achado atrás da barraca, caído, sem pegadas ao redor."],
+[["O que aconteceu com o presente?",["João pegou","Maria pegou","Caiu com o vento"],2],["Quem tinha álibi na foto?",["João e Maria","Zé","Ana"],0]],
+"O vento derrubou a toalha e o presente caiu atrás da barraca; ninguém pegou."],
+[3,"O relógio da torre","O que aconteceu?","O relógio da torre parou marcando 3h, mas todos ouviram as badaladas das 4h.",
+[["Seu Lauro","Cuida do relógio há 30 anos"],["Pipa","A pombinha que mora na torre"],["Téo","O menino que conta as badaladas"]],
+["Os ponteiros estavam travados por um ninho de gravetos.","As badaladas vêm de um sino separado, que funciona.","Pipa fez ninho atrás do mostrador.","Seu Lauro confirmou: sino e ponteiros são mecanismos diferentes."],
+[["Por que o relógio marcava 3h?",["Acabou a pilha","Ninho travou os ponteiros","Alguém atrasou"],1],["Quem fez o ninho?",["Téo","Seu Lauro","Pipa"],2]],
+"O ninho da Pipa travou os ponteiros, mas o sino continuou badalando."],
+[4,"A chave do jardim","Quem foi?","A chave do portão do jardim sumiu. Quatro pessoas tinham acesso à gaveta.",
+[["Rosa","Usa luvas de jardinagem azuis"],["Caio","Não gosta de jardim"],["Bia","Perdeu a própria chave ontem"],["Otávio","Chegou de viagem hoje"]],
+["Na gaveta havia uma fibra de luva azul.","Bia foi vista no jardim de manhã, regando as flores.","Caio passou o dia no escritório, com testemunhas.","Otávio chegou só à noite, depois do sumiço.","Rosa emprestou as luvas para Bia ontem."],
+[["Quem pegou a chave?",["Rosa","Bia","Caio"],1],["Qual pista engana no começo?",["A fibra da luva azul","O jardim","A gaveta"],0]],
+"Bia pegou a chave emprestada sem avisar; a fibra azul era das luvas que Rosa emprestou a ela."],
+[4,"O quadro virado","Mistério visual","Na galeria, um quadro amanheceu de cabeça para baixo. A câmera só gravou sombras.",
+[["Lia","Alta, usa chapéu"],["Rui","Baixo, usa boné"],["Mara","Usa lenço na cabeça"]],
+["A sombra na câmera usa chapéu de aba larga.","O quadro fica alto: só alguém alto alcança sem escada.","Não havia escada na sala.","Lia é a única alta e de chapéu; ela virou o quadro para limpar atrás e esqueceu de desvirar."],
+[["Quem virou o quadro?",["Lia","Rui","Mara"],0],["Por quê?",["Pegadinha","Limpeza esquecida","Roubo"],1]],
+"Lia virou para limpar e esqueceu; altura e chapéu entregam."],
+[5,"O mapa do tesouro de papel","Código secreto","Um mapa antigo diz: “10 passos ao norte, depois o dobro para leste, depois metade do total para sul”. Começando na árvore, onde cavar?",
+[["Capitã Violeta","Desenhou o mapa"],["Grilo","O mascote da tripulação"],["Seu Mapa","Vende mapas na feira"]],
+["Norte: 10 passos.","Leste: o dobro de 10 = 20 passos.","Sul: metade do total (30) = 15 passos.","Resultado: 5 passos ao sul da linha da árvore e 20 a leste."],
+[["Quantos passos para leste?",["10","20","30"],1],["No fim, você está ao norte ou ao sul da árvore?",["Norte","Sul","Na mesma linha"],1]],
+"10 ao norte − 15 ao sul = 5 ao sul da árvore, e 20 a leste."],
+[5,"Três depoimentos, uma verdade","Quem está mentindo?","O sino da capelinha tocou sozinho à meia-noite. Só um depoimento é verdadeiro.",
+[["Alice","“O sino tocou porque o vento estava forte.”"],["Bruno","“Não havia vento nenhum à meia-noite.”"],["Célia","“O sino nem existe mais, foi retirado.”"]],
+["O sino existe: foi visto de manhã.","Se só um depoimento é verdade, os outros dois são falsos.","Se Bruno dissesse a verdade, Alice e Célia mentiriam — possível.","Se Alice dissesse a verdade, Bruno mentiria (havia vento) e Célia também — também possível.","A estação do tempo registrou vento forte à meia-noite."],
+[["Quem diz a verdade?",["Alice","Bruno","Célia"],0],["O que fez o sino tocar?",["Vento forte","Alguém puxou","Terremoto"],0]],
+"O registro de vento forte confirma Alice; Bruno e Célia mentiram."],
+];
+BUILDERS.detetive = function (level) {
+  const lvl = LEVELS.indexOf(level) + 1;
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem("gatexCasosFeitos") || "{}"); } catch (e) {}
+  const wrap = el("div", "detective-wrap");
+  $("boardWrap").appendChild(wrap);
+  $("side").innerHTML = `<div class="side-card"><h3>Arquivo de casos ⌕</h3><p>Leia a história, conheça os suspeitos, examine as pistas quantas vezes quiser e só então responda. Diquinha custa 30 pontos. Caso resolvido ganha carimbo de CONCLUÍDO ♡</p></div>`;
+  let kase = null, answers = [], hints = 0, tries = 0;
+  function list() {
+    wrap.innerHTML = "";
+    wrap.appendChild(el("h3", "detective-title", "⌕ Arquivo de casos"));
+    const pool = DETECTIVE_CASES.map((c, i) => [c, i]).filter(([c]) => Math.abs(c[0] - lvl) <= 1);
+    (pool.length ? pool : DETECTIVE_CASES.map((c, i) => [c, i])).forEach(([c, i]) => {
+      const b = el("button", "btn detective-case",
+        `${done[i] ? "✓ CONCLUÍDO · " : ""}Caso ${i + 1}: ${c[1]} — ${c[2]}`);
+      b.type = "button";
+      b.addEventListener("click", () => open(i));
+      wrap.appendChild(b);
+    });
+  }
+  function open(i) {
+    kase = DETECTIVE_CASES[i]; answers = kase[6].map(() => -1); hints = 0; tries = 0;
+    wrap.innerHTML = "";
+    const file = el("div", "detective-file");
+    file.appendChild(el("p", "detective-stamp", `CASO ${i + 1} · ${kase[2].toUpperCase()}`));
+    file.appendChild(el("h3", "detective-title", kase[1]));
+    file.appendChild(el("p", "detective-story", kase[3]));
+    file.appendChild(el("h4", null, "Suspeitos e personagens"));
+    kase[4].forEach(([n, d]) => file.appendChild(el("p", "detective-suspect", `• ${n} — ${d}`)));
+    file.appendChild(el("h4", null, "Pistas ⌕"));
+    kase[5].forEach((p) => file.appendChild(el("p", "detective-clue", `✦ ${p}`)));
+    kase[6].forEach((q, qi) => {
+      file.appendChild(el("h4", null, q[0]));
+      const opts = el("div", "mental-opts");
+      q[1].forEach((opt, oi) => {
+        const b = el("button", "btn mental-opt", opt); b.type = "button";
+        b.addEventListener("click", () => {
+          answers[qi] = oi;
+          [...opts.children].forEach((c, j) => c.classList.toggle("active", j === oi));
+        });
+        opts.appendChild(b);
+      });
+      file.appendChild(opts);
+    });
+    const confirm = el("button", "btn btn-primary mental-next", "Confirmar solução ⌕");
+    confirm.type = "button";
+    confirm.addEventListener("click", () => {
+      if (answers.includes(-1)) { setMessage("Responde todas as perguntas antes de confirmar, detetive ♡", "warn"); return; }
+      tries++;
+      const hits = kase[6].filter((q, qi) => answers[qi] === q[2]).length;
+      const score = Math.max(0, hits * 100 - hints * 30 - (tries - 1) * 20);
+      if (hits === kase[6].length) {
+        done[i] = true;
+        try { localStorage.setItem("gatexCasosFeitos", JSON.stringify(done)); } catch (e) {}
+        winGame(`Caso resolvido! ${hits} de ${kase[6].length} acertos · ${score} pontos. Solução: ${kase[7]}`);
+      } else {
+        setMessage(`Você acertou ${hits} de ${kase[6].length}. Revisa as pistas e tenta de novo — tentativa ${tries}.`, "warn");
+      }
+    });
+    const back = el("button", "btn btn-soft mental-next", "← Voltar aos casos");
+    back.type = "button"; back.addEventListener("click", list);
+    file.append(confirm, back);
+    wrap.appendChild(file);
+    window.scrollTo(0, 0);
+  }
+  list();
+  current.api = {
+    check() { setMessage(kase ? `Caso em andamento: ${answers.filter((a) => a >= 0).length} de ${kase[6].length} perguntas respondidas · ${tries} tentativa(s)` : "Escolhe um caso do arquivo para começar ⌕"); },
+    hint() {
+      if (!kase) { setMessage("Diquinha: escolhe um caso primeiro ⌕"); return; }
+      hints++;
+      setMessage(`Diquinha (−30 pontos): relê a pista ${1 + (hints % kase[5].length)} com calma — ela conversa com outra pista ♡`);
     },
   };
 };

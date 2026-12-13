@@ -422,3 +422,27 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 @keyframes diffPulse{50%{transform:translate(-50%,-50%) scale(1.18)}}
 
 .diff-img{width:100%;height:auto;display:block}
+
+.mental-wrap{max-width:680px;margin:0 auto}
+.mental-cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.mental-cat.active{background:#4361ee;color:#fff}
+.mental-card{background:var(--card,#fff);border-radius:20px;padding:22px;box-shadow:0 6px 24px rgba(90,60,140,.15);text-align:center}
+.mental-meta{font-weight:800;opacity:.75;margin:0 0 8px}
+.mental-q{font-size:1.35rem;line-height:1.4;margin:8px 0 18px}
+.mental-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.mental-opts{grid-template-columns:1fr}}
+.mental-opt{padding:14px;font-size:1.05rem}
+.mental-opt.right{background:#2f9e6e!important;color:#fff!important}
+.mental-opt.wrong{background:#e63946!important;color:#fff!important}
+.mental-feedback{margin:16px 0 0;font-weight:700;line-height:1.45}
+.mental-feedback.ok{color:#2f9e6e}.mental-feedback.no{color:#c2517a}
+.mental-next{margin-top:16px}
+
+.detective-wrap{max-width:680px;margin:0 auto}
+.detective-title{text-align:center}
+.detective-case{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;border-radius:14px}
+.detective-file{background:linear-gradient(#fff8e7,#fff3d6);color:#4a3520;border:2px solid #d8b98a;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(90,60,20,.18)}
+.detective-stamp{display:inline-block;border:2px solid #c2517a;color:#c2517a;font-weight:900;letter-spacing:.08em;padding:3px 10px;border-radius:6px;transform:rotate(-2deg)}
+.detective-story{line-height:1.55;font-size:1.05rem}
+.detective-suspect,.detective-clue{line-height:1.45;margin:6px 0}
+.mental-opt.active{background:#8a5a3b!important;color:#fff!important}
