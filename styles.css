@@ -323,3 +323,21 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 .bingo-cat-cell{font-size:.72rem;overflow:hidden}
 @media (max-width:480px){.bingo-head.big,.bingo-grid.big{grid-template-columns:repeat(5,58px)}.bingo-grid.big .bingo-cell{width:58px;height:58px}}
 .bingo-cell.marked,.bingo-cat-cell.marked{color:#fff!important}
+
+/* Adedonha */
+.adedonha-top{display:flex;justify-content:center;gap:18px;align-items:center}
+.adedonha-letter{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 18%,#c4b5fd 42%,#7c3aed 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",sans-serif;font-size:2.4rem;font-weight:800}
+.adedonha-clock{font-family:"Baloo 2",sans-serif;font-size:1.5rem;font-weight:800;color:var(--lilac-700)}
+.adedonha-clock.urgent{color:#e11d63}
+.adedonha-catbar-wrap{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px auto;max-width:420px;font-weight:800;color:var(--ink-soft)}
+.adedonha-catbar{flex:1;height:12px;border-radius:999px;background:var(--lilac-100,#efe7fb);overflow:hidden}
+.adedonha-catfill{height:100%;width:0;background:#f2a7c3;border-radius:999px;transition:width 1s linear}
+.adedonha-rows{display:grid;gap:8px;max-width:460px;margin:0 auto}
+.adedonha-row{display:flex;gap:8px;align-items:center;background:var(--card,#fff);border:2.5px solid var(--lilac-300,#cdb2f5);border-radius:14px;padding:8px 12px}
+.adedonha-row.filled{border-color:#2f9e6e}
+.adedonha-tema{font-weight:800;color:var(--lilac-700);min-width:38%;text-align:left}
+.adedonha-input{flex:1;border:none;outline:none;background:transparent;font:inherit;font-weight:700;color:var(--ink);min-width:0}
+.adedonha-mark{font-weight:800;width:18px}
+.adedonha-mark.ok{color:#2f9e6e}.adedonha-mark.bad{color:#e11d63}
+.adedonha-stop{display:block;margin:16px auto 0;background:#e05a8a;color:#fff;border:none;border-radius:999px;padding:12px 38px;font-family:"Baloo 2",sans-serif;font-size:1.3rem;font-weight:800;cursor:pointer}
+.adedonha-stop:disabled{opacity:.5}

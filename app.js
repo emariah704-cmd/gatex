@@ -627,12 +627,111 @@ function bingoLines(marked) {
   return lines.filter((line) => line.every((i) => marked.has(i)));
 }
 
+
+/* ================= Adedonha ================= */
+const ADEDONHA_TEMAS = [
+    "Me sinto rica quando",
+    "Faço no sigilo",
+    "Pequenos desvios de caráter",
+    "Não nego, nem confirmo",
+    "Situações constrangedoras",
+    "Personagens que eu queria ser",
+    "Filmes que eu mudaria o enredo",
+    "Faria com 1,5 milhão",
+    "Queria que fosse pro BBB",
+    "Deveria ser crime",
+    "Presente ruim",
+    "Motivos pra terapia",
+    "Presente de amigo da onça",
+    "Coisa de mãe",
+    "Faltou no BBB",
+    "Tem na cozinha",
+    "Coisa que rico nunca fez",
+    "Música que todo mundo já enjoou",
+    "O que falar em um velório",
+    "Coisa que todo pobre já fez",
+    "Porque eu não namoro",
+    "Todo pobre gosta",
+    "Vergonha alheia",
+    "Todo Natal tem",
+    "Comidas típicas do Natal",
+    "Comidas típicas de festa junina",
+    "Pediria pro Papai Noel",
+    "Marcas",
+    "Coisa de pobre",
+    "Motivos pra chorar",
+    "Iria na lua de mel",
+    "Deveria ser ensinado na escola",
+    "Coisa de tiktoker",
+    "Luxo de pobre",
+    "Rico adora",
+    "Tem na geladeira",
+    "Se eu fosse podre de rica eu...",
+    "Pequenos prazeres da vida",
+    "Representa o Brasil",
+    "Filmes e séries",
+    "Habilidades pra pôr no currículo",
+    "Gambiarras de BR",
+    "Crush aleatório",
+    "Celebridades",
+    "Cantores/banda",
+    "Chamaria pra um churrasco",
+    "Cafonagens",
+    "Atividades físicas",
+    "Ícones",
+    "Frases de mãe",
+    "Acho chique",
+    "Mania de rico",
+    "Tem na bolsa",
+    "Apelidos de casais",
+    "Super poderes",
+    "Alergia a",
+    "Tenho medo",
+    "Desculpas esfarrapadas",
+    "Medos irracionais",
+    "Palavras em inglês",
+    "Mania de dona de casa",
+    "Tem na festa junina",
+    "Patrimônio brasileiro",
+    "Personagens da Disney",
+    "Queria agora",
+    "Julgo, mas faço",
+    "Fiz, mas me arrependi",
+    "Coisa de infância",
+    "Conquisto o crush com",
+    "Tarefas que odeio",
+    "Coisas flopadas",
+    "Motivos para fazer barraco",
+    "Todo mundo gosta, menos eu",
+    "Perrengue chique",
+    "Todo adolescente faz",
+    "Nome",
+    "Cidade",
+    "Animal",
+    "Fruta",
+    "Cor",
+    "Objeto",
+    "Profissão",
+    "Comida"
+];
+function generateAdedonha(level) {
+  const cfg = { mfacil: [4, 120], facil: [5, 90], medio: [6, 75], dificil: [7, 60], expert: [8, 45] }[level];
+  const letter = choiceFresh("adedonha-letra", "ABCDEFGHILMNOPRSTV".split(""));
+  const temas = shuffle(ADEDONHA_TEMAS).slice(0, cfg[0]);
+  return { letter, temas, seconds: cfg[1] };
+}
+function adedonhaValida(resposta, letter) {
+  const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+  const r = norm(resposta || "");
+  return r.length >= 2 && r[0] === letter;
+}
+
 /* exporta a lógica pura para testes em Node */
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { CROSS_BANK, SEARCH_THEMES, CRYPTO_PHRASES, generateCrossGrid, numberSlots,
     slotCells, generateWordSearch, generateNumerex, slotsFromPattern, generateSudoku,
     sudokuSolutions, sudokuValidComplete, generateCrypto, mastermindScore, generateSenha, stripAccents,
-    generateForca, generateAdivinha, scoreGuess, guessBank, generateEscada, escadaPath, generateBingo, bingoLines };
+    generateForca, generateAdivinha, scoreGuess, guessBank, generateEscada, escadaPath, generateBingo, bingoLines, generateAdedonha, adedonhaValida, ADEDONHA_TEMAS };
 }
 
 /* ================= progresso salvo no aparelho ================= */
@@ -730,6 +829,9 @@ const GAMES = {
   escada:    { icon: "↗", name: "Escada de Palavras", page: 40, color: "#2f9e6e",
                tagline: "Troque uma letra por vez até chegar lá",
                howto: "Comece na primeira palavra e chegue na palavra-alvo trocando só uma letra por vez — cada degrau precisa ser uma palavra de verdade. Ex.: GATO → PATO → RATO." },
+  adedonha:  { icon: "✋", name: "Adedonha", page: 48, color: "#e07840",
+               tagline: "STOP! Temas malucos contra o relógio",
+               howto: "Sorteia uma letra e você preenche cada tema com uma resposta que comece com ela, correndo contra o relógio e contra o gatinho. Preencheu tudo? Aperta STOP! Cada resposta válida vale 10 pontos, e sobrar tempo dá bônus." },
   bingo:     { icon: "●", name: "Bingo", page: 44, color: "#e05a8a",
                tagline: "Corrida de bingo contra o gatinho",
                howto: "Corrida contra os gatinhos! Escolha o modo (números, símbolos, desenhos ou misto), quantos gatinhos adversários e quantas cartelas você quer. Sorteie as bolinhas e toque nos itens da sua cartela para marcar. Quem completar a meta primeiro ganha — empate na mesma bolinha é vitória sua." },
@@ -2270,6 +2372,96 @@ BUILDERS.bingo = function (level) {
     erase() { stopAuto(); setMessage("Sorteio pausado ♡"); },
   };
   paint();
+};
+
+
+/* ---------- Adedonha ---------- */
+BUILDERS.adedonha = function (level) {
+  const data = generateAdedonha(level);
+  let left = data.seconds, over = false, timerId = null;
+  const board = el("div", "adedonha-board");
+  const top = el("div", "adedonha-top");
+  top.appendChild(el("div", "adedonha-letter", data.letter));
+  const clock = el("div", "adedonha-clock", `⏱ ${left}s`);
+  top.appendChild(clock);
+  board.appendChild(top);
+  const catBarWrap = el("div", "adedonha-catbar-wrap");
+  catBarWrap.appendChild(el("span", null, "🐾 gatinho"));
+  const catBar = el("div", "adedonha-catbar");
+  const catFill = el("div", "adedonha-catfill");
+  catBar.appendChild(catFill);
+  catBarWrap.appendChild(catBar);
+  board.appendChild(catBarWrap);
+  const rows = el("div", "adedonha-rows");
+  board.appendChild(rows);
+  const inputs = data.temas.map((tema) => {
+    const row = el("label", "adedonha-row");
+    row.appendChild(el("span", "adedonha-tema", tema));
+    const input = el("input", "adedonha-input");
+    input.type = "text";
+    input.placeholder = `começa com ${data.letter}…`;
+    input.autocomplete = "off";
+    row.appendChild(input);
+    const mark = el("span", "adedonha-mark", "");
+    row.appendChild(mark);
+    rows.appendChild(row);
+    input.addEventListener("input", () => {
+      const ok = adedonhaValida(input.value, data.letter);
+      mark.textContent = input.value.trim() ? (ok ? "✓" : "✕") : "";
+      mark.className = "adedonha-mark " + (ok ? "ok" : "bad");
+      row.classList.toggle("filled", ok);
+    });
+    return input;
+  });
+  const stopBtn = el("button", "btn adedonha-stop", "STOP! ✋");
+  stopBtn.type = "button";
+  board.appendChild(stopBtn);
+  $("boardWrap").appendChild(board);
+  const side = el("div", "panel");
+  side.appendChild(el("h4", null, "Como pontua"));
+  side.appendChild(el("p", null, "Cada tema preenchido com a letra certa vale 10 pontos. Terminar antes do gatinho e com tempo sobrando dá bônus. Se o tempo acabar, o gatinho grita STOP primeiro!"));
+  $("side").appendChild(side);
+
+  function finish(byKitty) {
+    if (over) return;
+    over = true;
+    clearInterval(timerId);
+    inputs.forEach((i) => { i.disabled = true; });
+    stopBtn.disabled = true;
+    const validas = inputs.filter((i) => adedonhaValida(i.value, data.letter)).length;
+    const pontos = validas * 10 + (byKitty ? 0 : left);
+    if (!byKitty && validas === data.temas.length) {
+      winGame(`STOP! Você preencheu os ${data.temas.length} temas com a letra ${data.letter} e fez ${pontos} pontos, antes do gatinho! ✋★`);
+    } else if (!byKitty && validas >= Math.ceil(data.temas.length / 2)) {
+      winGame(`STOP! ${validas} de ${data.temas.length} temas válidos com a letra ${data.letter} — ${pontos} pontos! ✋`);
+    } else {
+      loseGame(byKitty ? "O gatinho gritou STOP primeiro! 🐾" : "Quase! Faltaram temas válidos.",
+               `${validas} de ${data.temas.length} temas com a letra ${data.letter} · ${pontos} pontos`);
+    }
+  }
+  stopBtn.addEventListener("click", () => finish(false));
+  timerId = setInterval(() => {
+    if (over || current.won) { clearInterval(timerId); return; }
+    left -= 1;
+    clock.textContent = `⏱ ${Math.max(left, 0)}s`;
+    catFill.style.width = `${Math.min(100, ((data.seconds - left) / data.seconds) * 100)}%`;
+    if (left <= 10) clock.classList.add("urgent");
+    if (left <= 0) finish(true);
+  }, 1000);
+  current.api = {
+    check() {
+      const validas = inputs.filter((i) => adedonhaValida(i.value, data.letter)).length;
+      setMessage(`${validas} de ${data.temas.length} temas válidos com a letra ${data.letter} ✋`,
+                 validas === data.temas.length ? "good" : "");
+    },
+    hint() {
+      const i = inputs.findIndex((inp) => !adedonhaValida(inp.value, data.letter));
+      if (i >= 0) { inputs[i].focus(); setMessage(`Diquinha: pensa em algo com ${data.letter} pra “${data.temas[i]}” ♡`); }
+      else setMessage("Tudo preenchido — aperta STOP! ✋", "good");
+    },
+    erase() { inputs.forEach((i) => { i.value = ""; i.dispatchEvent(new Event("input")); }); },
+  };
+  setTimeout(() => inputs[0] && inputs[0].focus(), 50);
 };
 
 /* ================= ligação da interface ================= */
