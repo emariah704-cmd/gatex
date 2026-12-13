@@ -779,9 +779,15 @@ const ADEDONHA_ANIMAIS = ["PIOLHO","PULGA","CACHORRO","GATO","CAVALO","VACA","PO
 function adedonhaValida(resposta, letter, tema) {
   const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
   const r = norm(resposta || "");
-  if (r.length < 3 || r[0] !== letter) return false;
-  if (!/[AEIOU]/.test(r)) return false; // teclado amassado
   const t = norm(tema || "");
+  if (r.length < 3 || r[0] !== letter) return false;
+  // palavra solta de 3 letras só vale se for palavra de verdade (ovo, uva, mel...): "hor", "her", "hir" não valem
+  const TRES = ["OVO","UVA","MEL","SAL","CHA","PAO","MAE","PAI","CEU","MAR","SOL","LUA","RIO","RUA","GAS","GEL","COR","FLOR","PE","MAO","VO","TIA","TIO","CAO","BOI","REI","LEI","MES","ANO","DIA","LUZ","PAZ","VOZ","NUVEM"];
+  if (!r.includes(" ") && r.length === 3 && !TRES.includes(r)) return false;
+  // nome de pessoa não é coisa da cozinha/bolsa nem profissão
+  const NOMES = ["HEITOR","MARIA","JOAO","PEDRO","ANA","LUCAS","GABRIEL","RAFAEL","FELIPE","BRUNO","CARLOS","FERNANDA","JULIANA","CAMILA","LARISSA","BEATRIZ","GIOVANNA","MIGUEL","ARTHUR","BERNARDO","DAVI","LORENZO","THEO","HELENA","ALICE","LAURA","MANUELA","VALENTINA","SOPHIA","ISABELLA","HELOISA","LUIZA","JULIA","LORENA","LIVIA","MARIAH","DUDA","ENZO","GAEL","RAVI","NOAH","SAMUEL","ISAAC","BENJAMIN","LEVI","JOAQUIM","OTAVIO","VICENTE","EDUARDO","HENRIQUE","GUSTAVO","MURILO","PIETRO","ANTONIO","FRANCISCO","JOSE","MARCOS","PAULO","ANDRE","RODRIGO","THIAGO","VINICIUS","LEONARDO","MATHEUS","DIEGO","FABIO","RENATO","ALEXANDRE","RICARDO","EDUARDA","LETICIA","AMANDA","BRUNA","JESSICA","PATRICIA","ALINE","VANESSA","TATIANE","PRISCILA","DANIELA","CRISTIANE","FERNANDO","MARCELO","ROBERTO","SERGIO","ALAN","CAIO","IGOR","YURI","OTTO","HUGO","HUGO","ENRICO","HEITOR"];
+  if ((/^TEM N[AO]/.test(t) || t === "PROFISSAO" || t === "OBJETO") && NOMES.includes(r.split(" ")[0])) return false;
+  if (!/[AEIOU]/.test(r)) return false; // teclado amassado
   // "tem na bolsa/cozinha/geladeira..." não aceita bicho (piolho na bolsa não vale!)
   if (/^TEM N[AO]/.test(t) && ADEDONHA_ANIMAIS.includes(r.split(" ")[0])) return false;
   // temas concretos (música, filme, cantor...) não aceitam substantivo comum solto: "coca" não é música
