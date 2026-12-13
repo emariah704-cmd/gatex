@@ -1327,6 +1327,7 @@ function startGame(game, level) {
   $("boardWrap").innerHTML = ""; $("side").innerHTML = "";
   BUILDERS[game](level);
   $("eraseBtn").classList.toggle("hidden", !(current.api && current.api.erase));
+  $("hintBtn").classList.toggle("hidden", !(current.api && current.api.hint));
   startTimer();
 }
 
@@ -2458,13 +2459,6 @@ BUILDERS.adivinha = function (level) {
   sendBtn.addEventListener("click", submit);
   current.api = {
     check: submit,
-    hint() {
-      const unknown = [...data.word].map((c, i) => [c, i])
-        .filter(([c]) => keyState[c] !== "right");
-      if (!unknown.length) return;
-      const [ch, i] = choice(unknown);
-      setMessage(`Diquinha: a posição ${i + 1} é a letra ${ch} ♡`);
-    },
     key(ch) { if (/^[A-Z]$/.test(ch)) typeKey(ch); else if (ch === "") typeKey(""); },
     erase() { typeKey(""); },
   };
