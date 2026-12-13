@@ -2457,6 +2457,8 @@ BUILDERS.adedonha = function (level) {
   let left = data.seconds, over = false, timerId = null;
   const board = el("div", "adedonha-board");
   const top = el("div", "adedonha-top");
+  const tudoEl = el("div", "adedonha-tudo", "SORTEANDO A LETRA…");
+  board.appendChild(tudoEl);
   const letterEl = el("div", "adedonha-letter spinning", "?");
   top.appendChild(letterEl);
   const clock = el("div", "adedonha-clock", `⏱ ${left}s`);
@@ -2476,20 +2478,28 @@ BUILDERS.adedonha = function (level) {
   });
   board.appendChild(ritmoRow);
   const catBarWrap = el("div", "adedonha-catbar-wrap");
-  catBarWrap.appendChild(el("span", null, "🐾 gatinho"));
+  const catHead = el("div", "adedonha-cat-head");
+  catHead.appendChild(el("span", "adedonha-cat-label", "🐱 Gatinho correndo »»"));
+  const catPaws = el("span", "adedonha-cat-paws", data.temas.map(() => "🐾").join(" "));
+  catHead.appendChild(catPaws);
+  const catCount = el("span", "adedonha-cat-count", `0 de ${data.temas.length}`);
+  catHead.appendChild(catCount);
+  catBarWrap.appendChild(catHead);
   const catBar = el("div", "adedonha-catbar");
   const catFill = el("div", "adedonha-catfill");
   catBar.appendChild(catFill);
   catBarWrap.appendChild(catBar);
+  const catWarn = el("div", "adedonha-cat-warn", "");
+  catBarWrap.appendChild(catWarn);
   board.appendChild(catBarWrap);
   const rows = el("div", "adedonha-rows");
   board.appendChild(rows);
-  const inputs = data.temas.map((tema) => {
+  const inputs = data.temas.map((tema, ix) => {
     const row = el("label", "adedonha-row reveal-hidden");
-    row.appendChild(el("span", "adedonha-tema", tema));
+    row.appendChild(el("span", "adedonha-tema", `${ix + 1}. ${tema}`));
     const input = el("input", "adedonha-input");
     input.type = "text";
-    input.placeholder = `começa com ${data.letter}…`;
+    input.placeholder = `Começando com ${data.letter}...`;
     input.autocomplete = "off";
     input.disabled = true;
     row.appendChild(input);
@@ -2569,7 +2579,12 @@ BUILDERS.adedonha = function (level) {
     if (over || current.won) { clearInterval(timerId); return; }
     left -= 1;
     clock.textContent = `⏱ ${Math.max(left, 0)}s`;
-    catFill.style.width = `${Math.min(100, ((data.seconds - left) / data.seconds) * 100)}%`;
+    const frac = Math.min(1, (data.seconds - left) / data.seconds);
+    catFill.style.width = `${frac * 100}%`;
+    const feitas = Math.min(data.temas.length, Math.floor(frac * data.temas.length));
+    catPaws.innerHTML = data.temas.map((_, i) => `<span class="${i < feitas ? "paw-on" : "paw-off"}">🐾</span>`).join(" ");
+    catCount.textContent = `${feitas} de ${data.temas.length}`;
+    catWarn.textContent = feitas >= data.temas.length - 1 ? "Ele está quase terminando — grita STOP!" : "";
     if (left <= 10) clock.classList.add("urgent");
     if (left <= 0) finish(true);
   }, 1000);
@@ -2594,6 +2609,7 @@ BUILDERS.adedonha = function (level) {
           if (i === rowEls.length - 1) {
             inputs.forEach((inp) => { inp.disabled = false; });
             stopBtn.disabled = false;
+            tudoEl.textContent = `TUDO COM A LETRA ${data.letter}!`;
             setMessage(`Letra ${data.letter}! Valendo! ✋`, "good");
             startTimer();
             if (inputs[0]) inputs[0].focus();
