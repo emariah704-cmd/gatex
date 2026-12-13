@@ -962,6 +962,7 @@ function adedonhaValida(resposta, letter, tema){
   const primeira=palavras[0];
   const ehNome=ADEDONHA_NOMES.includes(primeira);
   const ehAnimal=ADEDONHA_ANIMAIS.includes(primeira);
+  if (ehAnimal && t!=="ANIMAL" && !/PERSONAGEN/.test(t)) return false;
   const ehComum=ADEDONHA_COMUNS.includes(r);
   // temas concretos de objeto/coisa em lugar
   if (/^(TEM N[AO]|COISA QUE TEM|OBJETO)/.test(t)){
@@ -1003,7 +1004,7 @@ function adedonhaMotivo(resposta, letter, tema){
   if (!r.includes(" ") && r.length===3 && !ADEDONHA_TRES.includes(r)) return "isso não é palavra de verdade";
   if (adedonhaValida(resposta,letter,tema)) return "";
   if (/^(TEM N[AO]|OBJETO)/.test(t) && ADEDONHA_NOMES.includes(r.split(" ")[0])) return "nome de pessoa não é coisa daí";
-  if (/^(TEM N[AO])/.test(t) && ADEDONHA_ANIMAIS.includes(r.split(" ")[0])) return "bicho não vale nesse tema";
+  if (t!=="ANIMAL" && ADEDONHA_ANIMAIS.includes(r.split(" ")[0])) return "animal só vale no tema Animal";
   if (t==="MARCAS") return "marca inventada não vale";
   if (t.startsWith("CEP")) return "isso não é país, cidade nem bairro";
   if (t==="PALAVRAS EM INGLES") return "isso não é inglês";
