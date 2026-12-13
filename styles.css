@@ -355,3 +355,5 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 .adedonha-confere-row{font-weight:700;padding:3px 0}
 .adedonha-confere-row.ok{color:#2f9e6e}
 .adedonha-confere-row.bad{color:#e11d63}
+
+.win-reveal{white-space:pre-line;text-align:left;font-weight:700;font-size:.92rem;line-height:1.55;max-height:38vh;overflow-y:auto}

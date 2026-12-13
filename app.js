@@ -1005,11 +1005,11 @@ function showEndDialog({ win, extraText, revealText }) {
   $("winOverlay").classList.remove("hidden");
   if (win) launchConfetti();
 }
-function winGame(extraText) {
+function winGame(extraText, revealText) {
   if (!current || current.won) return;
   current.won = true; stopTimer();
   current.isBest = recordWin(current.game, current.level, current.seconds);
-  showEndDialog({ win: true, extraText });
+  showEndDialog({ win: true, extraText, revealText });
 }
 function loseGame(extraText, revealText) {
   if (!current || current.won) return;
@@ -2525,13 +2525,14 @@ BUILDERS.adedonha = function (level) {
       conf.appendChild(row);
     });
     board.appendChild(conf);
+    const confTexto = [...conf.querySelectorAll(".adedonha-confere-row")].map((r) => r.textContent).join("\n");
     if (!byKitty && validas === data.temas.length) {
-      winGame(`STOP! Você preencheu os ${data.temas.length} temas com a letra ${data.letter} e fez ${pontos} pontos, antes do gatinho! ✋★`);
+      winGame(`STOP! Você preencheu os ${data.temas.length} temas com a letra ${data.letter} e fez ${pontos} pontos, antes do gatinho! ✋★`, confTexto);
     } else if (!byKitty && validas >= Math.ceil(data.temas.length / 2)) {
-      winGame(`STOP! ${validas} de ${data.temas.length} temas válidos com a letra ${data.letter} — ${pontos} pontos! ✋`);
+      winGame(`STOP! ${validas} de ${data.temas.length} temas válidos com a letra ${data.letter} — ${pontos} pontos! ✋`, confTexto);
     } else {
       loseGame(byKitty ? "O gatinho gritou STOP primeiro! 🐾" : "Quase! Faltaram temas válidos.",
-               `${validas} de ${data.temas.length} temas com a letra ${data.letter} · ${pontos} pontos`);
+               `${validas} de ${data.temas.length} temas com a letra ${data.letter} · ${pontos} pontos\n` + confTexto);
     }
   }
   stopBtn.addEventListener("click", () => finish(false));
