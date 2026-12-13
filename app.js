@@ -2072,6 +2072,7 @@ BUILDERS.bingo = function (level) {
   let over = false, autoId = null;
   const goalText = data.goal >= 24 ? "cartela cheia" :
     data.goal === 1 ? "1 linha completa" : `${data.goal} linhas completas`;
+  const SYMBOL_COLORS = {"★":"#e05a8a","♡":"#7c3aed","☾":"#6b4fa1","☀":"#f59e0b","✿":"#2f9e6e","◆":"#3b82c4","●":"#e05a8a","▲":"#f97316","✦":"#7c3aed","♛":"#d4a017","⚑":"#e05a8a","☁":"#8ab6d6","✚":"#2f9e6e","♫":"#7c3aed","☂":"#3b82c4","⚘":"#e05a8a","✧":"#f59e0b","♥":"#e11d63","♦":"#3b82c4","♠":"#444444","♣":"#2f9e6e","☯":"#6b4fa1","✩":"#f59e0b","❀":"#e05a8a","⬟":"#7c3aed","⬢":"#3b82c4","◐":"#6b4fa1","◑":"#e05a8a"};
   const label = (item) => {
     if (prefs.mode === "numeros" && /^\d+$/.test(item))
       return "BINGO"[Math.floor((Number(item) - 1) / 15)] + "-" + item;
@@ -2125,6 +2126,7 @@ BUILDERS.bingo = function (level) {
     const cells = [];
     card.forEach((item, i) => {
       const cell = el("button", "bingo-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : label(item));
+      if (i !== 12 && SYMBOL_COLORS[item]) cell.style.color = SYMBOL_COLORS[item];
       cell.type = "button";
       cell.addEventListener("click", () => tapCell(ci, i));
       cells.push(cell); grid.appendChild(cell);
@@ -2143,6 +2145,7 @@ BUILDERS.bingo = function (level) {
     $("side").appendChild(panel);
     const cells = card.map((item, i) => {
       const cell = el("span", "bingo-cat-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : label(item));
+      if (i !== 12 && SYMBOL_COLORS[item]) cell.style.color = SYMBOL_COLORS[item];
       grid.appendChild(cell);
       return cell;
     });

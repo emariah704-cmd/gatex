@@ -322,3 +322,4 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 .bingo-ball.small-text{font-size:1.5rem}
 .bingo-cat-cell{font-size:.72rem;overflow:hidden}
 @media (max-width:480px){.bingo-head.big,.bingo-grid.big{grid-template-columns:repeat(5,58px)}.bingo-grid.big .bingo-cell{width:58px;height:58px}}
+.bingo-cell.marked,.bingo-cat-cell.marked{color:#fff!important}
