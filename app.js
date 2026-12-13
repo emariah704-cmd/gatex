@@ -496,11 +496,27 @@ function scoreGuess(secret, guess) {
   }
   return res;
 }
+
+const FORCA_TEMAS = [
+  ["Animais", "GATO CACHORRO PASSARO PEIXE COELHO CAVALO LEAO TIGRE PANDA CORUJA BALEIA GOLFINHO POLVO CARANGUEJO PINGUIM FLAMINGO BEIJAFLOR JOANINHA VAGALUME GRILO BORBOLETA DRAGAO SEREIA FADA"],
+  ["Fruta", "MORANGO BANANA MACA UVA PERA LIMAO ABACAXI MELANCIA"],
+  ["Comidas e doces", "BOLO CAFE CHOCOLATE PIZZA SORVETE PIPOCA BRIGADEIRO PUDIM QUEIJO"],
+  ["Natureza e céu", "LUA SOL MAR FLOR CHUVA NUVEM ARCOIRIS PRAIA RIO MONTANHA FLORESTA JARDIM NOITE AMANHECER CREPUSCULO INVERNO VERAO OUTONO PRIMAVERA NEVE GELO FOGO VENTO TERRA CEU PLANETA COMETA GALAXIA ESTRELA VIOLETA GIRASSOL MARGARIDA ORQUIDEA"],
+  ["Fantasia e aventura", "CASTELO COROA MAGIA TESOURO PIRATA NAVIO MAPA BUSSOLA FAROL AVENTURA VIAGEM MISTERIO SEGREDO"],
+  ["Casa e objetos", "JANELA PORTA ESPELHO RELOGIO CHAVE GUARDACHUVA COZINHA QUARTO SALA VARANDA TAPETE ABAJUR CANETA BORRACHA LAPIS CADERNO TESOURA LIVRO PONTE"],
+  ["Arte e diversão", "MUSICA DANCA FESTA BALAO PRESENTE VIOLAO PIANO FLAUTA BIBLIOTECA CINEMA TEATRO POESIA ROMANCE ESCOLA BICICLETA TREM AVIAO"],
+  ["Sentimentos", "CORACAO ABRACO BEIJO SONHO AMIZADE FAMILIA SAUDADE ALEGRIA CALMA CORAGEM"],
+  ["Lugares", "CIDADE VILA FAZENDA HORTA"],
+];
+function forcaTema(word) {
+  for (const [tema, palavras] of FORCA_TEMAS) if (palavras.split(" ").includes(word)) return tema;
+  return "Coisas do dia a dia";
+}
 function generateForca(level) {
   const cfg = { mfacil: [3, 4], facil: [4, 5], medio: [6, 7], dificil: [8, 99], expert: [9, 99] }[level];
   const pool = CROSS_BANK.filter(([w]) => w.length >= cfg[0] && w.length <= cfg[1]);
   const [word, clue] = choiceFresh("forca-" + level, pool);
-  return { word, clue, maxErrors: { mfacil: 6, facil: 6, medio: 6, dificil: 6, expert: 5 }[level] };
+  return { word, clue, tema: forcaTema(word), maxErrors: { mfacil: 6, facil: 6, medio: 6, dificil: 6, expert: 5 }[level] };
 }
 function generateAdivinha(level) {
   const len = { mfacil: 3, facil: 4, medio: 5, dificil: 6, expert: 7 }[level];
@@ -1903,18 +1919,6 @@ BUILDERS.senha = function (level) {
   const palette = el("div", "palette");
   palettePanel.appendChild(palette);
   $("side").appendChild(palettePanel);
-  const catPanel = el("div", "panel");
-  catPanel.appendChild(el("h4", null, "Cartela do gatinho 🐾"));
-  const catGrid = el("div", "bingo-cat-grid");
-  catPanel.appendChild(catGrid);
-  const catStatus = el("p", "bingo-cat-status", "O gatinho está esperando a primeira bolinha…");
-  catPanel.appendChild(catStatus);
-  $("side").appendChild(catPanel);
-  const catCellEls = [];
-  data.catCard.forEach((n, i) => {
-    const cell = el("span", "bingo-cat-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : String(n));
-    catCellEls.push(cell); catGrid.appendChild(cell);
-  });
   const histPanel = el("div", "panel");
   histPanel.appendChild(el("h4", null, "Seus palpites"));
   const history = el("div", "history");
@@ -2045,8 +2049,8 @@ BUILDERS.forca = function (level) {
   board.appendChild(status);
   $("boardWrap").appendChild(board);
   const cluePanel = el("div", "panel");
-  cluePanel.appendChild(el("h4", null, "Dica da palavra"));
-  const clueText = el("p", null, (level === "mfacil" || level === "facil") ? data.clue : "Toque em Diquinha para revelar a dica ✿");
+  cluePanel.appendChild(el("h4", null, "Tema da palavra"));
+  const clueText = el("p", null, (level === "mfacil" || level === "facil") ? `Tema: ${data.tema}` : "Toque em Diquinha para revelar o tema ✿");
   cluePanel.appendChild(clueText);
   $("side").appendChild(cluePanel);
   const kbPanel = letterKeyboard((ch) => { if (ch) guess(ch); });
@@ -2112,13 +2116,8 @@ BUILDERS.forca = function (level) {
       setMessage(`Faltam ${left} letra(s) diferente(s) e restam ${data.maxErrors - errors} erro(s). ♡`);
     },
     hint() {
-      if (clueText.textContent !== data.clue) {
-        clueText.textContent = data.clue;
-        setMessage("Diquinha revelada no painel ♡");
-        return;
-      }
-      const rest = [...new Set(data.word)].filter((c) => !used.has(c));
-      if (rest.length) { setMessage(`Diquinha: tem a letra ${choice(rest)} ✦`); }
+      clueText.textContent = `Tema: ${data.tema}`;
+      setMessage(`Diquinha: o tema é ${data.tema} ♡`);
     },
     key(ch) { if (/^[A-Z]$/.test(ch)) guess(ch); },
     erase() { setMessage("Na forca não dá para apagar a letra chutada ♡"); },
