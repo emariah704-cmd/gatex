@@ -3073,6 +3073,10 @@ const DIFF_SCENES = [
   { name: "Jardim lilás", sky: "#e6dcff", ground: "#c8ecc0", main: "#ffe3f1", roof: "#8062a5", accent: "#e05a8a" },
   { name: "Noite estrelada", sky: "#3b2d63", ground: "#5b4a8a", main: "#8f7cc2", roof: "#ffd166", accent: "#ffe9a8" },
   { name: "Festa no quintal", sky: "#ffe3f1", ground: "#d8f3c5", main: "#fff1c9", roof: "#e05a8a", accent: "#7c3aed" },
+  { name: "Café da manhã", sky: "#fff3d6", ground: "#f6d8b8", main: "#ffe9ec", roof: "#c97b4a", accent: "#e05a8a" },
+  { name: "Biblioteca mágica", sky: "#e8ddff", ground: "#cbb8e8", main: "#f3e8ff", roof: "#5b4a8a", accent: "#ffd166" },
+  { name: "Piquenique no parque", sky: "#d8f7ff", ground: "#b8e986", main: "#fff8e1", roof: "#e63946", accent: "#2a9d8f" },
+  { name: "Aquário encantado", sky: "#bde0fe", ground: "#a2d2ff", main: "#e0fbfc", roof: "#4361ee", accent: "#ff8fab" },
   { name: "Neve e chocolate", sky: "#dff4ff", ground: "#ffffff", main: "#f6e3d4", roof: "#a9714b", accent: "#c2517a" },
 ];
 function diffSceneSVG(scene, variant, active) {
