@@ -3079,6 +3079,7 @@ const DIFF_SCENES = [
   { name: "Aquário encantado", sky: "#bde0fe", ground: "#a2d2ff", main: "#e0fbfc", roof: "#4361ee", accent: "#ff8fab" },
   { name: "Neve e chocolate", sky: "#dff4ff", ground: "#ffffff", main: "#f6e3d4", roof: "#a9714b", accent: "#c2517a" },
 ];
+const DIFF_PHOTOS = [{"name": "Viagem de carro", "img": ["img/diff1-a.jpg", "img/diff1-b.jpg"], "spots": [[64.2, 37.5, 8.8], [61.8, 66.3, 7.5], [25.2, 74.9, 6.9], [81.7, 88.9, 6.2], [5.0, 76.4, 5.7], [36.1, 46.4, 5.7], [15.9, 9.6, 5.7], [50.7, 41.3, 5.4], [36.0, 13.4, 5.0], [23.9, 55.1, 4.4], [90.3, 30.6, 4.2], [43.0, 90.6, 4.0]]}, {"name": "Casa da vovó", "img": ["img/diff2-a.jpg", "img/diff2-b.jpg"], "spots": [[17.5, 19.3, 11.0], [34.3, 83.4, 9.8], [7.2, 68.6, 9.5], [57.8, 57.2, 9.0], [40.2, 32.5, 8.7], [86.0, 60.2, 8.3], [55.6, 84.3, 6.4], [90.0, 15.9, 6.1], [75.0, 77.6, 5.6], [65.3, 16.3, 5.3], [94.1, 62.7, 5.1], [54.5, 21.0, 5.0]]}, {"name": "Almoço nas alturas", "img": ["img/diff3-a.jpg", "img/diff3-b.jpg"], "spots": [[18.5, 80.0, 7.6], [72.5, 15.4, 7.6], [91.8, 21.6, 7.4], [92.9, 63.5, 6.4], [14.6, 12.2, 5.9], [68.4, 88.5, 5.8], [32.2, 53.4, 5.3], [49.2, 87.3, 5.2], [69.6, 56.4, 4.4], [14.6, 38.8, 4.0], [74.9, 43.8, 4.0]]}, {"name": "Natal na rua", "img": ["img/diff4-a.jpg", "img/diff4-b.jpg"], "spots": [[70.0, 49.3, 11.0], [90.3, 31.1, 9.4], [33.6, 22.5, 8.5], [13.9, 11.0, 7.5], [56.6, 20.7, 6.9], [10.4, 83.1, 6.3], [46.7, 49.2, 6.0], [29.2, 89.2, 5.7], [35.4, 58.8, 5.6], [87.4, 9.7, 5.1], [69.0, 17.5, 5.0], [62.4, 28.7, 5.0], [5.2, 68.4, 4.8], [19.0, 69.8, 4.6], [61.3, 10.1, 4.5], [7.1, 27.6, 4.4], [34.2, 13.0, 4.4], [92.6, 44.8, 4.3], [67.7, 82.6, 4.3], [53.6, 38.7, 4.1], [69.9, 9.5, 4.1], [53.1, 8.8, 4.0], [83.7, 45.5, 4.0]]}, {"name": "Mel e abelhas", "img": ["img/diff5-a.jpg", "img/diff5-b.jpg"], "spots": [[32, 18, 9], [32, 55, 9], [58, 28, 8], [78, 62, 8], [44, 82, 8], [58, 48, 7], [12, 72, 7], [88, 20, 8]]}, {"name": "Sushi", "img": ["img/diff6-a.jpg", "img/diff6-b.jpg"], "spots": [[43.6, 70.1, 9.8], [63.4, 51.1, 8.4], [9.5, 34.2, 7.7], [48.2, 24.4, 7.2], [81.9, 15.6, 6.6], [26.0, 20.9, 6.3], [33.3, 44.8, 5.8], [88.4, 54.3, 4.9], [82.9, 89.7, 4.0], [12.0, 89.6, 4.0]]}, {"name": "Oficina de brinquedos", "img": ["img/diff7-a.jpg", "img/diff7-b.jpg"], "spots": [[18, 18, 9], [28, 22, 8], [48, 38, 9], [14, 72, 9], [86, 68, 8], [92, 88, 7], [62, 62, 9], [78, 18, 8]]}, {"name": "Cozinha do gatinho", "img": ["img/diff8-a.jpg", "img/diff8-b.jpg"], "spots": [[91.6, 61.9, 8.4], [35.2, 57.6, 6.8], [59.5, 88.1, 6.5], [18.7, 19.5, 5.4], [40.3, 11.7, 5.4], [75.0, 73.6, 5.3], [19.4, 89.5, 4.6], [7.8, 39.7, 4.3], [6.5, 32.3, 4.3], [56.1, 10.8, 4.2], [77.4, 13.2, 4.1], [11.6, 65.3, 4.0]]}];
 function diffSceneSVG(scene, variant, active) {
   const d = (i) => active.includes(i);
   const alt = (i, a, b) => (variant === 1 && d(i) ? b : a);
@@ -3125,15 +3126,18 @@ const DIFF_SPOTS = [
 ];
 BUILDERS.diferencas = function (level) {
   const cfg = { mfacil: [5,5], facil: [5,3], medio: [7,3], dificil: [10,3], expert: [10,2] }[level];
-  const scene = choiceFresh("diferencas", DIFF_SCENES);
-  const active = shuffle(DIFF_SPOTS.map((_, i) => i)).slice(0, cfg[0]);
+  const usePhoto = Math.random() < 0.75;
+  const scene = usePhoto ? choiceFresh("diferencasFoto", DIFF_PHOTOS) : choiceFresh("diferencas", DIFF_SCENES);
+  const spots = usePhoto ? scene.spots.map(([x,y,r]) => [x*2, y*1.5, r*2]) : DIFF_SPOTS;
+  const active = usePhoto ? spots.map((_, i) => i) : shuffle(DIFF_SPOTS.map((_, i) => i)).slice(0, cfg[0]);
+  const target = Math.min(cfg[0], active.length);
   const found = new Set(); let errors = 0, over = false;
   const wrap = el("div", "diff-wrap");
   const status = el("p", "diff-status");
   const pair = el("div", "diff-pair");
   const panels = [0,1].map((v) => {
     const p = el("div", "diff-panel");
-    p.innerHTML = diffSceneSVG(scene, v, active);
+    p.innerHTML = usePhoto ? `<img class="diff-img" src="${scene.img[v]}" alt="${scene.name}">` : diffSceneSVG(scene, v, active);
     const marks = el("div", "diff-marks"); p.appendChild(marks);
     p.addEventListener("click", (ev) => {
       if (over) return;
@@ -3141,18 +3145,18 @@ BUILDERS.diferencas = function (level) {
       const x = (ev.clientX - r.left) / r.width * 200;
       const y = (ev.clientY - r.top) / r.height * 150;
       const hit = active.find((i) => !found.has(i) &&
-        Math.hypot(x - DIFF_SPOTS[i][0], y - DIFF_SPOTS[i][1]) <= DIFF_SPOTS[i][2] + 5);
+        Math.hypot(x - spots[i][0], y - spots[i][1]) <= spots[i][2] + 6);
       if (hit != null) {
         found.add(hit); paint();
-        if (found.size === active.length) {
+        if (found.size >= target) {
           over = true;
-          winGame(`Você achou as ${active.length} diferenças de “${scene.name}” com ${errors} erro(s)! Pontuação: ${Math.max(0, active.length * 100 - errors * 30)} pontos ★`);
-        } else setMessage(`Achou! ${found.size} de ${active.length} ♡`);
+          winGame(`Você achou ${target} diferenças de “${scene.name}” com ${errors} erro(s)! Pontuação: ${Math.max(0, target * 100 - errors * 30)} pontos ★`);
+        } else setMessage(`Achou! ${found.size} de ${target} ♡`);
       } else {
         errors++; paint();
         if (errors >= cfg[1]) {
           over = true; reveal();
-          loseGame(`Foram ${errors} erros — partida encerrada. Você achou ${found.size} de ${active.length}. As diferenças que faltavam estão circuladas em rosa. Tenta de novo? ♡`);
+          loseGame(`Foram ${errors} erros — partida encerrada. Você achou ${found.size} de ${target}. As diferenças que faltavam estão circuladas em rosa. Tenta de novo? ♡`);
         } else setMessage(`Ops, ali não tem diferença. Erros: ${errors} de ${cfg[1]} ✕`, "warn");
       }
     });
@@ -3162,16 +3166,16 @@ BUILDERS.diferencas = function (level) {
   function mark(i, cls) {
     panels.forEach(({ marks }) => {
       const m = el("span", "diff-mark " + cls);
-      m.style.left = (DIFF_SPOTS[i][0] / 200 * 100) + "%";
-      m.style.top = (DIFF_SPOTS[i][1] / 150 * 100) + "%";
-      m.style.width = (DIFF_SPOTS[i][2] * 2 / 200 * 100) + "%";
+      m.style.left = (spots[i][0] / 200 * 100) + "%";
+      m.style.top = (spots[i][1] / 150 * 100) + "%";
+      m.style.width = (spots[i][2] * 2 / 200 * 100) + "%";
       m.style.aspectRatio = "1";
       marks.appendChild(m);
     });
   }
   function reveal() { active.filter((i) => !found.has(i)).forEach((i) => mark(i, "missed")); }
   function paint() {
-    status.textContent = `${scene.name} · Diferenças: ${found.size} de ${active.length} · Erros: ${"✕".repeat(errors)}${"♡".repeat(Math.max(0, cfg[1] - errors))}`;
+    status.textContent = `${scene.name} · Diferenças: ${found.size} de ${target} · Erros: ${"✕".repeat(errors)}${"♡".repeat(Math.max(0, cfg[1] - errors))}`;
     panels.forEach(({ marks }) => { marks.innerHTML = ""; });
     found.forEach((i) => mark(i, "found"));
   }
@@ -3180,7 +3184,7 @@ BUILDERS.diferencas = function (level) {
   $("side").innerHTML = `<div class="side-card"><h3>Como olhar</h3><p>Toque numa diferença em qualquer uma das duas imagens. Acerto circula em roxo nas duas. Tocar onde não tem diferença conta erro — ${cfg[1]} erros encerram a partida.</p></div>`;
   paint();
   current.api = {
-    check() { setMessage(`Você achou ${found.size} de ${active.length} diferenças · ${errors} erro(s). Faltam ${active.length - found.size} ♡`); },
+    check() { setMessage(`Você achou ${found.size} de ${target} diferenças · ${errors} erro(s). Faltam ${target - found.size} ♡`); },
     hint() {
       const left = active.filter((i) => !found.has(i));
       if (!left.length || over) return;

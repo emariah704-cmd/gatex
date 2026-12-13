@@ -420,3 +420,5 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 .diff-mark.missed{border-color:#e63946}
 .diff-mark.hinted{border-color:#f4b400;animation:diffPulse .5s ease-in-out 3}
 @keyframes diffPulse{50%{transform:translate(-50%,-50%) scale(1.18)}}
+
+.diff-img{width:100%;height:auto;display:block}

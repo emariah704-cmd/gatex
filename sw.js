@@ -3,7 +3,7 @@
    jogos, manifest, ícones e fontes), então depois o Gatex abre e joga
    sem internet. Com internet, sempre busca a versão nova primeiro,
    para a Mariah nunca ficar presa numa versão velha (lição do Studia). */
-const CACHE = "gatex-v46";
+const CACHE = "gatex-v47";
 const CORE = [
   "./",
   "index.html",
@@ -17,6 +17,22 @@ const CORE = [
   "fonts/baloo2-latin-ext.woff2",
   "fonts/nunito-latin.woff2",
   "fonts/nunito-latin-ext.woff2",
+  "img/diff1-a.jpg",
+  "img/diff1-b.jpg",
+  "img/diff2-a.jpg",
+  "img/diff2-b.jpg",
+  "img/diff3-a.jpg",
+  "img/diff3-b.jpg",
+  "img/diff4-a.jpg",
+  "img/diff4-b.jpg",
+  "img/diff5-a.jpg",
+  "img/diff5-b.jpg",
+  "img/diff6-a.jpg",
+  "img/diff6-b.jpg",
+  "img/diff7-a.jpg",
+  "img/diff7-b.jpg",
+  "img/diff8-a.jpg",
+  "img/diff8-b.jpg",
 ];
 
 self.addEventListener("install", (event) => {
