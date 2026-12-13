@@ -2542,7 +2542,8 @@ BUILDERS.adedonha = function (level) {
       const row = el("div", "adedonha-confere-row " + (motivo ? "bad" : "ok"));
       const gato = gatoRespostas[ix];
       const igual = !motivo && gato && inp.value.trim().toUpperCase() === gato.toUpperCase();
-      row.textContent = `${motivo ? "✕" : "✓"} ${tema} — Você: ${inp.value.trim() || "—"} ${motivo ? `(${motivo} · 0 pts)` : igual ? "(igual ao gatinho · 5 pts)" : "(10 pts)"} · Gatinho: ${gato || "cochilou nessa 🐾"}`;
+      const gatoPts = !gato ? 0 : igual ? 5 : 10;
+      row.textContent = `${motivo ? "✕" : "✓"} ${tema} — Você: ${inp.value.trim() || "—"} ${motivo ? `(${motivo} · 0 pts)` : igual ? "(igual ao gatinho · 5 pts)" : "(10 pts)"} · Gatinho: ${gato || "cochilou nessa 🐾"} (${gatoPts} pts)`;
       conf.appendChild(row);
     });
     board.appendChild(conf);
