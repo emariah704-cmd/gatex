@@ -1708,6 +1708,7 @@ function buildFitGame(data, level, opts) {
   shuffle(allKeys).slice(0, Math.floor(allKeys.length * givenRatio))
     .forEach((k) => givenCells.add(k));
   let selSlot = null, selItem = null;
+  const marks = new Map(); // k -> 'right'|'wrong' (igual Sudoku)
 
   const size = fitCellSize(data.cols, 520, 20);
   const grid = el("div", "grid");
@@ -1783,6 +1784,7 @@ function buildFitGame(data, level, opts) {
     }
     for (const [s, it] of [...placed]) if (it === item) placed.delete(s);
     placed.set(slot, item);
+    marks.clear();
     selItem = null;
     setMessage(`Encaixou "${item}"! ✦`, "good");
     paint(); maybeWin();
@@ -1817,6 +1819,8 @@ function buildFitGame(data, level, opts) {
       cell.querySelector(".ch").textContent = displayValue(k);
       cell.classList.toggle("inword", inSlot.has(k));
       cell.classList.toggle("given", givenCells.has(k));
+      cell.classList.toggle("right", marks.get(k) === "right");
+      cell.classList.toggle("wrong", marks.get(k) === "wrong");
     }
     const used = new Set(placed.values());
     for (const [item, chip] of chipEls) {
@@ -1837,11 +1841,21 @@ function buildFitGame(data, level, opts) {
   function maybeWin() { if (isComplete()) { paint(); winGame(); } }
   current.api = {
     check() {
+      marks.clear();
+      let certos = 0, errados = 0;
+      for (const [slot, item] of placed) {
+        const ok = item === slot.answer;
+        if (ok) certos++; else errados++;
+        slotCells(slot).forEach(([r, c]) => {
+          const k = r + "," + c;
+          if (!givenCells.has(k)) marks.set(k, ok ? "right" : "wrong");
+        });
+      }
+      paint();
       const left = data.slots.length - placed.size;
       if (left === 0 && isComplete()) winGame();
-      else setMessage(left > 0
-        ? `Faltam encaixar ${left} ${opts.unit}. O que já está na grade combina certinho! ✦`
-        : "Quase lá — confira os cruzamentos. ♡", left > 0 ? "" : "bad");
+      else setMessage(`${certos} no lugar certinho ✓ · ${errados} no lugar errado ✕ · faltam ${left} ${opts.unit}.`,
+        errados ? "bad" : "good");
     },
     hint() {
       const wrongOrEmpty = data.slots.filter((s) => placed.get(s) !== s.answer);
