@@ -1254,6 +1254,9 @@ const GAMES = {
   adedonha:  { icon: "✦", name: "Adedonha Brasileira", page: 48, color: "#e07840",
                tagline: "STOP! Temas malucos contra o gatinho",
                howto: "Sorteia uma letra e você preenche cada tema com uma resposta que comece com ela, correndo contra o relógio e contra o gatinho. Resposta só sua vale 10 pontos, igual à dele ou com diquinha vale 5, em branco ou inválida vale 0. No modo Competitivo o gatinho corre rapidinho e pode gritar STOP antes de você!" },
+  diferencas:{ icon: "◐", name: "Ache as Diferenças", page: 52, color: "#2a9d8f",
+               tagline: "Duas imagens, olhinhos de águia",
+               howto: "Compare as duas ilustrações e toque nas diferenças em qualquer uma delas. Cada acerto fica circulado nas duas. Tocar onde não tem diferença conta erro: Muito Fácil 5 diferenças e 5 erros, Fácil 5 e 3, Médio 7 e 3, Difícil 10 e 3, Expert 10 e só 2 erros!" },
 };
 
 /* ================= estado da tela ================= */
@@ -3062,3 +3065,124 @@ if (typeof document !== "undefined") {
     }
   });
 }
+
+/* ================= Ache as Diferenças ================= */
+const DIFF_SCENES = [
+  { name: "Casinha do gatinho", sky: "#cfe8ff", ground: "#bfe3b4", main: "#f6c9d8", roof: "#b565a7", accent: "#7c3aed" },
+  { name: "Praia fofinha", sky: "#bfeaff", ground: "#ffe9b8", main: "#ffd1a9", roof: "#e07840", accent: "#2a9d8f" },
+  { name: "Jardim lilás", sky: "#e6dcff", ground: "#c8ecc0", main: "#ffe3f1", roof: "#8062a5", accent: "#e05a8a" },
+  { name: "Noite estrelada", sky: "#3b2d63", ground: "#5b4a8a", main: "#8f7cc2", roof: "#ffd166", accent: "#ffe9a8" },
+  { name: "Festa no quintal", sky: "#ffe3f1", ground: "#d8f3c5", main: "#fff1c9", roof: "#e05a8a", accent: "#7c3aed" },
+  { name: "Neve e chocolate", sky: "#dff4ff", ground: "#ffffff", main: "#f6e3d4", roof: "#a9714b", accent: "#c2517a" },
+];
+function diffSceneSVG(scene, variant, active) {
+  const d = (i) => active.includes(i);
+  const alt = (i, a, b) => (variant === 1 && d(i) ? b : a);
+  const show = (i) => !(variant === 1 && d(i));
+  const extra = (i) => variant === 1 && d(i);
+  return `<svg viewBox="0 0 200 150" class="diff-svg" role="img" aria-label="${scene.name}">
+  <rect width="200" height="150" fill="${scene.sky}"/>
+  <rect y="112" width="200" height="38" fill="${scene.ground}"/>
+  <circle cx="28" cy="26" r="${alt(0, 13, 9)}" fill="${alt(0, "#ffd166", "#ffb3c9")}"/>
+  <ellipse cx="72" cy="24" rx="20" ry="9" fill="#ffffff" opacity=".92"/>
+  <ellipse cx="88" cy="20" rx="14" ry="8" fill="#ffffff" opacity=".92"/>
+  ${show(1) ? '<ellipse cx="158" cy="28" rx="18" ry="8" fill="#ffffff" opacity=".9"/>' : ""}
+  ${extra(2) ? '<text x="178" y="22" font-size="16" fill="#ffd166">★</text>' : ""}
+  <rect x="62" y="62" width="76" height="54" rx="6" fill="${scene.main}"/>
+  <polygon points="54,64 100,34 146,64" fill="${alt(3, scene.roof, scene.accent)}"/>
+  <rect x="92" y="88" width="18" height="28" rx="8" fill="${alt(4, "#8a5a3b", "#5b8e7d")}"/>
+  <circle cx="106" cy="102" r="2" fill="#ffd166"/>
+  <rect x="70" y="74" width="16" height="16" rx="3" fill="${alt(5, "#bfeaff", "#ffe9a8")}"/>
+  <line x1="78" y1="74" x2="78" y2="90" stroke="#ffffff" stroke-width="2"/>
+  ${show(6) ? '<rect x="116" y="74" width="16" height="16" rx="3" fill="#bfeaff"/><line x1="124" y1="74" x2="124" y2="90" stroke="#ffffff" stroke-width="2"/>' : ""}
+  <rect x="126" y="42" width="10" height="18" fill="#b08968"/>
+  ${show(7) ? '<circle cx="131" cy="36" r="5" fill="#ffffff" opacity=".85"/><circle cx="138" cy="30" r="4" fill="#ffffff" opacity=".7"/>' : ""}
+  <rect x="28" y="86" width="7" height="30" fill="#8a5a3b"/>
+  <circle cx="31" cy="72" r="20" fill="${alt(8, "#5da85f", "#7fb069")}"/>
+  <circle cx="20" cy="80" r="12" fill="#6fbf73"/><circle cx="43" cy="80" r="12" fill="#6fbf73"/>
+  ${show(9) ? '<circle cx="26" cy="66" r="3.5" fill="#e63946"/><circle cx="38" cy="76" r="3.5" fill="#e63946"/><circle cx="30" cy="84" r="3.5" fill="#e63946"/>' : ""}
+  <g>
+    <ellipse cx="164" cy="122" rx="15" ry="10" fill="#ffffff"/>
+    <circle cx="176" cy="112" r="9" fill="#ffffff"/>
+    <polygon points="170,106 172,98 176,104" fill="#ffffff"/><polygon points="178,104 183,98 184,107" fill="#ffffff"/>
+    <circle cx="173" cy="111" r="1.6" fill="#333"/><circle cx="180" cy="111" r="1.6" fill="#333"/>
+    <path d="M176 115 q2 2 4 0" stroke="#e05a8a" fill="none" stroke-width="1.6"/>
+    ${show(10) ? '<path d="M169 103 q7 -6 14 0 l-2 5 q-5 -3 -10 0z" fill="#e05a8a"/>' : ""}
+  </g>
+  ${[18,52,84,118,150,186].map((x,i)=>`<g><line x1="${x}" y1="142" x2="${x}" y2="132" stroke="#3e8e4f" stroke-width="2"/><circle cx="${x}" cy="129" r="4" fill="${i===2?alt(11,"#ff8fab","#ffd166"):["#ff8fab","#c77dff","#ffd166","#ff8fab","#7bdff2","#c77dff"][i]}"/></g>`).join("")}
+  ${extra(12) ? '<ellipse cx="52" cy="122" rx="10" ry="6" fill="#ffd6a5"/><circle cx="60" cy="117" r="5" fill="#ffd6a5"/>' : ""}
+  ${show(13) ? '<path d="M150 58 q6 -6 12 0 q6 -6 12 0" stroke="#5b4a8a" fill="none" stroke-width="2.4" stroke-linecap="round"/>' : ""}
+  <rect x="0" y="146" width="200" height="4" fill="${scene.accent}" opacity=".35"/>
+  </svg>`;
+}
+const DIFF_SPOTS = [
+  [28,26,17],[158,28,18],[182,18,15],[100,46,24],[101,102,15],[78,82,14],[124,82,14],
+  [134,33,14],[31,72,23],[31,75,17],[176,104,15],[84,131,13],[55,120,16],[162,56,16],
+];
+BUILDERS.diferencas = function (level) {
+  const cfg = { mfacil: [5,5], facil: [5,3], medio: [7,3], dificil: [10,3], expert: [10,2] }[level];
+  const scene = choiceFresh("diferencas", DIFF_SCENES);
+  const active = shuffle(DIFF_SPOTS.map((_, i) => i)).slice(0, cfg[0]);
+  const found = new Set(); let errors = 0, over = false;
+  const wrap = el("div", "diff-wrap");
+  const status = el("p", "diff-status");
+  const pair = el("div", "diff-pair");
+  const panels = [0,1].map((v) => {
+    const p = el("div", "diff-panel");
+    p.innerHTML = diffSceneSVG(scene, v, active);
+    const marks = el("div", "diff-marks"); p.appendChild(marks);
+    p.addEventListener("click", (ev) => {
+      if (over) return;
+      const r = p.getBoundingClientRect();
+      const x = (ev.clientX - r.left) / r.width * 200;
+      const y = (ev.clientY - r.top) / r.height * 150;
+      const hit = active.find((i) => !found.has(i) &&
+        Math.hypot(x - DIFF_SPOTS[i][0], y - DIFF_SPOTS[i][1]) <= DIFF_SPOTS[i][2] + 5);
+      if (hit != null) {
+        found.add(hit); paint();
+        if (found.size === active.length) {
+          over = true;
+          winGame(`Você achou as ${active.length} diferenças de “${scene.name}” com ${errors} erro(s)! Pontuação: ${Math.max(0, active.length * 100 - errors * 30)} pontos ★`);
+        } else setMessage(`Achou! ${found.size} de ${active.length} ♡`);
+      } else {
+        errors++; paint();
+        if (errors >= cfg[1]) {
+          over = true; reveal();
+          loseGame(`Foram ${errors} erros — partida encerrada. Você achou ${found.size} de ${active.length}. As diferenças que faltavam estão circuladas em rosa. Tenta de novo? ♡`);
+        } else setMessage(`Ops, ali não tem diferença. Erros: ${errors} de ${cfg[1]} ✕`, "warn");
+      }
+    });
+    pair.appendChild(p);
+    return { p, marks };
+  });
+  function mark(i, cls) {
+    panels.forEach(({ marks }) => {
+      const m = el("span", "diff-mark " + cls);
+      m.style.left = (DIFF_SPOTS[i][0] / 200 * 100) + "%";
+      m.style.top = (DIFF_SPOTS[i][1] / 150 * 100) + "%";
+      m.style.width = (DIFF_SPOTS[i][2] * 2 / 200 * 100) + "%";
+      m.style.aspectRatio = "1";
+      marks.appendChild(m);
+    });
+  }
+  function reveal() { active.filter((i) => !found.has(i)).forEach((i) => mark(i, "missed")); }
+  function paint() {
+    status.textContent = `${scene.name} · Diferenças: ${found.size} de ${active.length} · Erros: ${"✕".repeat(errors)}${"♡".repeat(Math.max(0, cfg[1] - errors))}`;
+    panels.forEach(({ marks }) => { marks.innerHTML = ""; });
+    found.forEach((i) => mark(i, "found"));
+  }
+  wrap.append(status, pair);
+  $("boardWrap").appendChild(wrap);
+  $("side").innerHTML = `<div class="side-card"><h3>Como olhar</h3><p>Toque numa diferença em qualquer uma das duas imagens. Acerto circula em roxo nas duas. Tocar onde não tem diferença conta erro — ${cfg[1]} erros encerram a partida.</p></div>`;
+  paint();
+  current.api = {
+    check() { setMessage(`Você achou ${found.size} de ${active.length} diferenças · ${errors} erro(s). Faltam ${active.length - found.size} ♡`); },
+    hint() {
+      const left = active.filter((i) => !found.has(i));
+      if (!left.length || over) return;
+      const i = choice(left); mark(i, "hinted");
+      setMessage("Diquinha: olha onde piscou em dourado ✦");
+      setTimeout(paint, 1600);
+    },
+  };
+};
