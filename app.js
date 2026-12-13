@@ -2073,7 +2073,7 @@ BUILDERS.bingo = function (level) {
   const goalText = data.goal >= 24 ? "cartela cheia" :
     data.goal === 1 ? "1 linha completa" : `${data.goal} linhas completas`;
   const label = (item) => {
-    if (prefs.mode === "numeros" && prefs.letter && /^\d+$/.test(item))
+    if (prefs.mode === "numeros" && /^\d+$/.test(item))
       return "BINGO"[Math.floor((Number(item) - 1) / 15)] + "-" + item;
     return item;
   };
@@ -2094,8 +2094,6 @@ BUILDERS.bingo = function (level) {
   };
   chipRow("Modo", [["numeros","123 Números"],["simbolos","★ Símbolos"],["desenhos","✿ Desenhos"],["misto","✦ Misto"]],
     prefs.mode, (v) => { prefs.mode = v; });
-  if (prefs.mode === "numeros")
-    chipRow("Chamada", [[true,"Com letra (O-61)"],[false,"Só número (61)"]], prefs.letter, (v) => { prefs.letter = v; });
   chipRow("Gatinhos", [[1,"1 🐾"],[2,"2 🐾"],[3,"3 🐾"],[4,"4 🐾"]], prefs.cats, (v) => { prefs.cats = v; });
   chipRow("Minhas cartelas", [[1,"1"],[2,"2"],[3,"3"]], prefs.cards, (v) => { prefs.cards = v; });
   chipRow("Cartela", [[false,"Normal"],[true,"Grandinha"]], prefs.big, (v) => { prefs.big = v; });
