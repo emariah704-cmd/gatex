@@ -249,6 +249,11 @@ const SEARCH_THEMES = [
   { name: "Música", words: ["VIOLAO","PIANO","FLAUTA","TAMBOR","VIOLINO","CANCAO","MELODIA","RITMO","CORAL","PALCO","DANCA","FESTA"] },
   { name: "Famosos", words: ["ANITTA","XUXA","NEYMAR","SHAKIRA","MADONNA","RIHANNA","LUDMILLA","MARILIA","CHICO","ELIS","RITA","SENNA","MARTA","ALOK"] },
   { name: "Palavras bonitas", words: ["AURORA","BRISA","HORIZONTE","ORVALHO","LABIRINTO","ENIGMA","METAFORA","GRATIDAO","DESTINO","MILAGRE","SERENATA","HUMILDADE"] },
+  { name: "Profissões", words: ["MEDICO","PROFESSOR","BOMBEIRO","POLICIAL","COZINHEIRO","CANTOR","ATOR","PINTOR","ESCRITOR","JORNALISTA","ENGENHEIRO","ARQUITETO","DENTISTA","VETERINARIO"] },
+  { name: "Brasil", words: ["SAMBA","CARNAVAL","FEIJOADA","BRIGADEIRO","CAPOEIRA","FORRO","AMAZONIA","PANTANAL","CERRADO","CAATINGA","FUTEBOL","PRAIA","ARRAIAL","QUADRILHA"] },
+  { name: "Corpo humano", words: ["CABECA","OMBRO","JOELHO","COTOVELO","TORNOZELO","CORACAO","CEREBRO","PULMAO","ESTOMAGO","ESQUELETO","MUSCULO","SANGUE"] },
+  { name: "Transportes", words: ["BICICLETA","MOTOCICLETA","ONIBUS","CAMINHAO","HELICOPTERO","SUBMARINO","FOGUETE","BALAO","CANOA","JANGADA","CHARRETE","BONDE"] },
+  { name: "Festa junina", words: ["QUADRILHA","PAMONHA","CANJICA","PIPOCA","FOGUEIRA","BALAO","BANDEIRA","CORREIO","PESCARIA","ARGOLA","MILHO","AMENDOIM"] },
   { name: "Comidinhas", words: ["PIZZA","QUEIJO","BOLO","CAFE","SUCO","SALADA","SOPA","ARROZ","FEIJAO","TORRADA","PANQUECA","OMELETE"] },
 ];
 const CRYPTO_PHRASES = {
@@ -1474,7 +1479,7 @@ BUILDERS.caca = function (level) {
     ["#d3f4f0", "#0f7a72"], ["#ffd9d9", "#a61c1c"], ["#e6f4c9", "#5d7a14"],
     ["#d9e2ff", "#33449e"],
   ];
-  const size = fitCellSize(data.size, 540, 16);
+  const size = Math.max(20, Math.floor((Math.min(innerWidth - 20, 640)) / data.size) - 2);
   const grid = el("div", "grid caca-grid");
   grid.style.gridTemplateColumns = `repeat(${data.size}, ${size}px)`;
   const cellEls = [];
@@ -1483,7 +1488,7 @@ BUILDERS.caca = function (level) {
     for (let c = 0; c < data.size; c++) {
       const cell = el("div", "cell", data.grid[r][c]);
       cell.style.width = cell.style.height = size + "px";
-      cell.style.fontSize = Math.max(13, size * 0.5) + "px";
+      cell.style.fontSize = Math.max(15, size * 0.58) + "px";
       cell.dataset.r = r; cell.dataset.c = c;
       cellEls[r].push(cell); grid.appendChild(cell);
     }
