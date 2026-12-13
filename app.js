@@ -568,21 +568,56 @@ function generateEscada(level) {
 
 
 /* ================= Bingo ================= */
-function generateBingo(level) {
-  const card = []; // 5x5, centro livre (0)
-  for (let c = 0; c < 5; c++) {
-    const pool = shuffle(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1)).slice(0, 5).sort((a, b) => a - b);
-    for (let r = 0; r < 5; r++) card[r * 5 + c] = pool[r];
+const BINGO_SYMBOLS = ["★","♡","☾","☀","✿","◆","●","▲","✦","♛","⚑","☁","✚","♫","☂","⚘","✧","♥","♦","♠","♣","☯","✩","❀","⬟","⬢","◐","◑","✿","♡"];
+const BINGO_DRAWINGS = ["🍓","🌙","⭐","🐱","🌸","🍰","🎀","🦋","🌈","🍒","🧁","🐾","🌷","🍋","🎈","🦄","🍩","🌻","🐰","🍇","🎵","☁️","🍦","🌼","🐥","🍎","🎁","🌟","🍑","🦩","🍭","🌺","🐠","🍊","🎨","🌿","🐢","🍐","🎠","🌊"];
+function bingoCardItems(mode) {
+  if (mode === "numeros") {
+    const card = [];
+    for (let c = 0; c < 5; c++) {
+      const pool = shuffle(Array.from({ length: 15 }, (_, i) => String(c * 15 + i + 1))).slice(0, 5)
+        .sort((a, b) => Number(a) - Number(b));
+      for (let r = 0; r < 5; r++) card[r * 5 + c] = pool[r];
+    }
+    card[12] = "★";
+    return card;
   }
-  card[12] = 0;
+  let items;
+  if (mode === "simbolos") items = shuffle([...new Set(BINGO_SYMBOLS)]).slice(0, 24);
+  else if (mode === "desenhos") items = shuffle(BINGO_DRAWINGS).slice(0, 24);
+  else { // misto: números + símbolos + desenhos + letras
+    items = shuffle([
+      ...shuffle(Array.from({ length: 75 }, (_, i) => String(i + 1))).slice(0, 8),
+      ...shuffle([...new Set(BINGO_SYMBOLS)]).slice(0, 6),
+      ...shuffle(BINGO_DRAWINGS).slice(0, 6),
+      ...shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")).slice(0, 4),
+    ]);
+  }
+  items.splice(12, 0, "★");
+  return items;
+}
+function bingoBallPool(mode, cards) {
+  if (mode === "numeros") return shuffle(Array.from({ length: 75 }, (_, i) => String(i + 1)));
+  if (mode === "simbolos") return shuffle([...new Set(BINGO_SYMBOLS)]);
+  if (mode === "desenhos") return shuffle(BINGO_DRAWINGS);
+  const mine = [...new Set(cards.flat().filter((x) => x !== "★"))];
+  const extra = shuffle([
+    ...Array.from({ length: 75 }, (_, i) => String(i + 1)),
+    ...new Set(BINGO_SYMBOLS), ...BINGO_DRAWINGS,
+    ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
+  ].filter((x) => !mine.includes(x))).slice(0, 30);
+  return shuffle([...mine, ...extra]);
+}
+function generateBingo(level, mode = "numeros", myCards = 1, cats = 1) {
+  const cards = Array.from({ length: myCards }, () => bingoCardItems(mode));
+  const catCards = Array.from({ length: cats }, () => bingoCardItems(mode));
   const goal = { mfacil: 1, facil: 1, medio: 2, dificil: 3, expert: 24 }[level];
-  let balls = shuffle(Array.from({ length: 75 }, (_, i) => i + 1));
-  if (level === "mfacil") { // sorteio generoso: quase só números da cartela no começo
-    const mine = card.filter((n) => n !== 0);
+  let balls = bingoBallPool(mode, [...cards, ...catCards]);
+  if (level === "mfacil" && mode === "numeros") {
+    const mine = [...new Set(cards.flat().filter((x) => x !== "★"))];
     const others = balls.filter((n) => !mine.includes(n));
     balls = [...shuffle([...mine, ...others.slice(0, 8)]), ...others.slice(8)];
   }
-  return { card, goal, balls };
+  return { card: cards[0], cards, catCard: catCards[0], catCards, goal, balls, mode };
 }
 function bingoLines(marked) {
   const lines = [];
@@ -696,8 +731,8 @@ const GAMES = {
                tagline: "Troque uma letra por vez até chegar lá",
                howto: "Comece na primeira palavra e chegue na palavra-alvo trocando só uma letra por vez — cada degrau precisa ser uma palavra de verdade. Ex.: GATO → PATO → RATO." },
   bingo:     { icon: "●", name: "Bingo", page: 44, color: "#e05a8a",
-               tagline: "Sorteie as bolinhas e marque sua cartela",
-               howto: "Toque em Sortear bolinha e, se o número estiver na sua cartela, toque nele para marcar. Complete as linhas do nível para gritar BINGO! O centro ★ já vem marcado." },
+               tagline: "Corrida de bingo contra o gatinho",
+               howto: "Corrida contra os gatinhos! Escolha o modo (números, símbolos, desenhos ou misto), quantos gatinhos adversários e quantas cartelas você quer. Sorteie as bolinhas e toque nos itens da sua cartela para marcar. Quem completar a meta primeiro ganha — empate na mesma bolinha é vitória sua." },
 };
 
 /* ================= estado da tela ================= */
@@ -1608,6 +1643,18 @@ BUILDERS.senha = function (level) {
   const palette = el("div", "palette");
   palettePanel.appendChild(palette);
   $("side").appendChild(palettePanel);
+  const catPanel = el("div", "panel");
+  catPanel.appendChild(el("h4", null, "Cartela do gatinho 🐾"));
+  const catGrid = el("div", "bingo-cat-grid");
+  catPanel.appendChild(catGrid);
+  const catStatus = el("p", "bingo-cat-status", "O gatinho está esperando a primeira bolinha…");
+  catPanel.appendChild(catStatus);
+  $("side").appendChild(catPanel);
+  const catCellEls = [];
+  data.catCard.forEach((n, i) => {
+    const cell = el("span", "bingo-cat-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : String(n));
+    catCellEls.push(cell); catGrid.appendChild(cell);
+  });
   const histPanel = el("div", "panel");
   histPanel.appendChild(el("h4", null, "Seus palpites"));
   const history = el("div", "history");
@@ -2016,16 +2063,47 @@ BUILDERS.escada = function (level) {
 
 /* ---------- Bingo ---------- */
 BUILDERS.bingo = function (level) {
-  const data = generateBingo(level);
+  let prefs = { mode: "numeros", cats: 1, cards: 1, letter: true, big: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem("gatexBingoPrefs") || "{}")); } catch (e) {}
+  const savePrefs = () => { try { localStorage.setItem("gatexBingoPrefs", JSON.stringify(prefs)); } catch (e) {} };
+  const data = generateBingo(level, prefs.mode, prefs.cards, prefs.cats);
   const called = [];
-  const marked = new Set([12]);
+  const myMarked = data.cards.map(() => new Set([12]));
   let over = false, autoId = null;
   const goalText = data.goal >= 24 ? "cartela cheia" :
     data.goal === 1 ? "1 linha completa" : `${data.goal} linhas completas`;
+  const label = (item) => {
+    if (prefs.mode === "numeros" && prefs.letter && /^\d+$/.test(item))
+      return "BINGO"[Math.floor((Number(item) - 1) / 15)] + "-" + item;
+    return item;
+  };
+
   const board = el("div", "bingo-board");
+  // seletores de modo
+  const opts = el("div", "bingo-opts");
+  const chipRow = (title, options, currentVal, onPick) => {
+    const row = el("div", "bingo-opt-row");
+    row.appendChild(el("span", "bingo-opt-title", title));
+    options.forEach(([val, text]) => {
+      const b = el("button", "bingo-chip-btn" + (String(val) === String(currentVal) ? " active" : ""), text);
+      b.type = "button";
+      b.addEventListener("click", () => { onPick(val); savePrefs(); startGame("bingo", level); });
+      row.appendChild(b);
+    });
+    opts.appendChild(row);
+  };
+  chipRow("Modo", [["numeros","123 Números"],["simbolos","★ Símbolos"],["desenhos","✿ Desenhos"],["misto","✦ Misto"]],
+    prefs.mode, (v) => { prefs.mode = v; });
+  if (prefs.mode === "numeros")
+    chipRow("Chamada", [[true,"Com letra (O-61)"],[false,"Só número (61)"]], prefs.letter, (v) => { prefs.letter = v; });
+  chipRow("Gatinhos", [[1,"1 🐾"],[2,"2 🐾"],[3,"3 🐾"],[4,"4 🐾"]], prefs.cats, (v) => { prefs.cats = v; });
+  chipRow("Minhas cartelas", [[1,"1"],[2,"2"],[3,"3"]], prefs.cards, (v) => { prefs.cards = v; });
+  chipRow("Cartela", [[false,"Normal"],[true,"Grandinha"]], prefs.big, (v) => { prefs.big = v; });
+  board.appendChild(opts);
+
   const ballEl = el("div", "bingo-ball", "?");
   board.appendChild(ballEl);
-  const goalEl = el("p", "bingo-goal", `Meta: ${goalText} · bolinhas sorteadas: 0`);
+  const goalEl = el("p", "bingo-goal", `Meta: ${goalText}`);
   board.appendChild(goalEl);
   const drawBtn = el("button", "btn btn-primary", "Sortear bolinha ●");
   drawBtn.type = "button";
@@ -2035,81 +2113,129 @@ BUILDERS.bingo = function (level) {
   autoBtn.type = "button";
   autoBtn.style.cssText = "display:block;margin:0 auto 12px";
   board.appendChild(autoBtn);
-  const head = el("div", "bingo-head");
-  "BINGO".split("").forEach((ch) => head.appendChild(el("span", null, ch)));
-  board.appendChild(head);
-  const grid = el("div", "bingo-grid");
-  board.appendChild(grid);
+
+  const myGrids = [];
+  data.cards.forEach((card, ci) => {
+    if (data.cards.length > 1) board.appendChild(el("p", "bingo-card-title", `Minha cartela ${ci + 1}`));
+    if (prefs.mode === "numeros") {
+      const head = el("div", "bingo-head" + (prefs.big ? " big" : ""));
+      "BINGO".split("").forEach((ch) => head.appendChild(el("span", null, ch)));
+      board.appendChild(head);
+    }
+    const grid = el("div", "bingo-grid" + (prefs.big ? " big" : ""));
+    board.appendChild(grid);
+    const cells = [];
+    card.forEach((item, i) => {
+      const cell = el("button", "bingo-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : label(item));
+      cell.type = "button";
+      cell.addEventListener("click", () => tapCell(ci, i));
+      cells.push(cell); grid.appendChild(cell);
+    });
+    myGrids.push(cells);
+  });
   $("boardWrap").appendChild(board);
+
+  const catPanels = data.catCards.map((card, ci) => {
+    const panel = el("div", "panel");
+    panel.appendChild(el("h4", null, data.catCards.length > 1 ? `Cartela do gatinho ${ci + 1} 🐾` : "Cartela do gatinho 🐾"));
+    const grid = el("div", "bingo-cat-grid");
+    panel.appendChild(grid);
+    const status = el("p", "bingo-cat-status", "Esperando a primeira bolinha…");
+    panel.appendChild(status);
+    $("side").appendChild(panel);
+    const cells = card.map((item, i) => {
+      const cell = el("span", "bingo-cat-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : label(item));
+      grid.appendChild(cell);
+      return cell;
+    });
+    return { cells, status };
+  });
   const histPanel = el("div", "panel");
   histPanel.appendChild(el("h4", null, "Bolinhas que já saíram"));
   const histEl = el("div", "bingo-history");
   histPanel.appendChild(histEl);
   $("side").appendChild(histPanel);
-  const cellEls = [];
-  data.card.forEach((n, i) => {
-    const cell = el("button", "bingo-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : String(n));
-    cell.type = "button";
-    cell.addEventListener("click", () => tapCell(i));
-    cellEls.push(cell); grid.appendChild(cell);
-  });
+
+  const markedByCalled = (card) => {
+    const set = new Set([12]);
+    card.forEach((item, i) => { if (i !== 12 && called.includes(item)) set.add(i); });
+    return set;
+  };
+  const cardDone = (set) => data.goal >= 24 ? set.size >= 25 : bingoLines(set).length >= data.goal;
 
   function paint() {
-    const lines = bingoLines(marked);
-    const inLine = new Set(lines.flat());
-    cellEls.forEach((cell, i) => {
-      cell.classList.toggle("marked", marked.has(i));
-      cell.classList.toggle("in-line", inLine.has(i) && i !== 12);
-      cell.classList.toggle("called", i !== 12 && called.includes(data.card[i]) && !marked.has(i));
+    data.cards.forEach((card, ci) => {
+      const lines = bingoLines(myMarked[ci]);
+      const inLine = new Set(lines.flat());
+      myGrids[ci].forEach((cell, i) => {
+        cell.classList.toggle("marked", myMarked[ci].has(i));
+        cell.classList.toggle("in-line", inLine.has(i) && i !== 12);
+        cell.classList.toggle("called", i !== 12 && called.includes(card[i]) && !myMarked[ci].has(i));
+      });
     });
     const last = called[called.length - 1];
-    ballEl.textContent = last ? String(last) : "?";
+    ballEl.textContent = last ? label(last) : "?";
     ballEl.classList.toggle("has-ball", !!last);
-    goalEl.textContent = `Meta: ${goalText} · linhas prontas: ${lines.length} · bolinhas sorteadas: ${called.length}`;
+    ballEl.classList.toggle("small-text", !!last && label(last).length > 2);
+    const myLines = Math.max(...myMarked.map((set) => bingoLines(set).length));
+    goalEl.textContent = `Meta: ${goalText} · suas linhas: ${myLines} · bolinhas: ${called.length}`;
     histEl.innerHTML = called.length
-      ? [...called].reverse().map((n) => `<span class="bingo-chip">${n}</span>`).join("")
+      ? [...called].reverse().map((n) => `<span class="bingo-chip">${label(n)}</span>`).join("")
       : "<p>Nenhuma ainda. Toque em Sortear!</p>";
     drawBtn.disabled = over;
+    data.catCards.forEach((card, ci) => {
+      const set = markedByCalled(card);
+      const lines = bingoLines(set);
+      const inLine = new Set(lines.flat());
+      catPanels[ci].cells.forEach((cell, i) => {
+        cell.classList.toggle("marked", set.has(i));
+        cell.classList.toggle("in-line", inLine.has(i) && i !== 12);
+      });
+      catPanels[ci].status.textContent = data.goal >= 24
+        ? `${set.size - 1} de 24 marcados`
+        : `${lines.length} linha(s) pronta(s)`;
+    });
   }
   function stopAuto() {
     if (autoId) { clearInterval(autoId); autoId = null; autoBtn.textContent = "▶ Sortear sozinho"; }
   }
-  function checkWin() {
-    const lines = bingoLines(marked);
-    const done = data.goal >= 24 ? marked.size >= 25 : lines.length >= data.goal;
-    if (done && !over) {
-      over = true; stopAuto(); paint();
-      winGame(`BINGO! Você completou ${goalText} com ${called.length} bolinhas sorteadas! ●★`);
-      return true;
-    }
-    return false;
-  }
   function draw() {
     if (over || current.won) return;
-    if (called.length >= 75) { stopAuto(); return; }
-    const n = data.balls[called.length];
-    called.push(n);
-    const idx = data.card.indexOf(n);
-    setMessage(idx >= 0 ? `Saiu o ${n}! Ele está na sua cartela — toca nele ●`
-                        : `Saiu o ${n}. Não está na cartela… próxima!`,
-               idx >= 0 ? "good" : "");
+    if (called.length >= data.balls.length) { stopAuto(); return; }
+    const item = data.balls[called.length];
+    called.push(item);
+    const mine = data.cards.some((card) => card.includes(item));
+    setMessage(mine ? `Saiu ${label(item)}! Está na sua cartela — toca nele ●`
+                    : `Saiu ${label(item)}. Não está na sua cartela… próxima!`,
+               mine ? "good" : "");
     paint();
+    const catWon = data.catCards.some((card) => cardDone(markedByCalled(card)));
+    const iCanWin = data.cards.some((card) => cardDone(markedByCalled(card)));
+    if (catWon && !iCanWin && !over) {
+      over = true; stopAuto(); paint();
+      loseGame("Um gatinho completou primeiro desta vez! 🐾", "BINGO do gatinho!");
+    } else if (iCanWin && !over) {
+      setMessage("Sua cartela já fechou a meta — marca os itens pra gritar BINGO! ★", "good");
+    }
   }
-  function tapCell(i) {
+  function tapCell(ci, i) {
     if (over || current.won || i === 12) return;
-    if (marked.has(i)) { marked.delete(i); paint(); return; }
-    if (!called.includes(data.card[i])) {
-      setMessage(`O ${data.card[i]} ainda não saiu — espera a bolinha dele ♡`, "bad");
-      cellEls[i].classList.remove("pulse"); void cellEls[i].offsetWidth;
-      cellEls[i].classList.add("pulse");
+    const item = data.cards[ci][i];
+    if (myMarked[ci].has(i)) { myMarked[ci].delete(i); paint(); return; }
+    if (!called.includes(item)) {
+      setMessage(`${label(item)} ainda não saiu — espera a bolinha dele ♡`, "bad");
+      const cell = myGrids[ci][i];
+      cell.classList.remove("pulse"); void cell.offsetWidth; cell.classList.add("pulse");
       return;
     }
-    marked.add(i);
-    if (!checkWin()) {
-      const lines = bingoLines(marked).length;
-      setMessage(lines ? `Marcado! Você já tem ${lines} linha(s) pronta(s) ★` : "Marcado! ●", "good");
-      paint();
+    myMarked[ci].add(i);
+    if (cardDone(myMarked[ci]) && !over) {
+      over = true; stopAuto(); paint();
+      winGame(`BINGO! Você completou ${goalText} com ${called.length} bolinhas e venceu ${data.catCards.length > 1 ? "os gatinhos" : "o gatinho"}! ●★`);
+      return;
     }
+    setMessage("Marcado! ●", "good");
+    paint();
   }
   drawBtn.addEventListener("click", draw);
   autoBtn.addEventListener("click", () => {
@@ -2120,20 +2246,25 @@ BUILDERS.bingo = function (level) {
   });
   current.api = {
     check() {
-      const missing = data.card.filter((n, i) => i !== 12 && called.includes(n) && !marked.has(i));
-      setMessage(missing.length
-        ? `Você esqueceu de marcar: ${missing.join(", ")} ●`
-        : `Tudo marcado! Linhas prontas: ${bingoLines(marked).length} de ${data.goal >= 24 ? "cartela cheia" : data.goal}. ★`,
-        missing.length ? "bad" : "good");
+      const missing = [];
+      data.cards.forEach((card, ci) => card.forEach((item, i) => {
+        if (i !== 12 && called.includes(item) && !myMarked[ci].has(i)) missing.push(label(item));
+      }));
+      setMessage(missing.length ? `Você esqueceu de marcar: ${[...new Set(missing)].join(", ")} ●`
+                                : "Tudo marcado! ★", missing.length ? "bad" : "good");
     },
     hint() {
-      const missing = data.card.filter((n, i) => i !== 12 && called.includes(n) && !marked.has(i));
-      if (missing.length) {
-        const i = data.card.indexOf(missing[0]);
-        cellEls[i].classList.remove("pulse"); void cellEls[i].offsetWidth;
-        cellEls[i].classList.add("pulse");
-        setMessage(`Diquinha: o ${missing[0]} já saiu e está piscando na cartela ●`);
-      } else setMessage("Diquinha: sorteia a próxima bolinha e fica de olho na cartela ♡");
+      for (let ci = 0; ci < data.cards.length; ci++) {
+        const i = data.cards[ci].findIndex((item, idx) =>
+          idx !== 12 && called.includes(item) && !myMarked[ci].has(idx));
+        if (i >= 0) {
+          const cell = myGrids[ci][i];
+          cell.classList.remove("pulse"); void cell.offsetWidth; cell.classList.add("pulse");
+          setMessage(`Diquinha: ${label(data.cards[ci][i])} já saiu e está piscando na cartela ●`);
+          return;
+        }
+      }
+      setMessage("Diquinha: sorteia a próxima bolinha e fica de olho na cartela ♡");
     },
     erase() { stopAuto(); setMessage("Sorteio pausado ♡"); },
   };
