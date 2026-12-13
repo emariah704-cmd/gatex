@@ -378,3 +378,25 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 .adedonha-input{border:2px solid var(--lilac-300,#cdb2f5);border-radius:14px;padding:10px 12px;background:transparent}
 .adedonha-row.filled .adedonha-input{border-color:#2f9e6e}
 .adedonha-mark{align-self:flex-end;margin-top:-34px;margin-right:8px}
+
+/* Adedonha — paridade com a versão aprovada */
+.adedonha-time-row{display:flex;justify-content:space-between;max-width:460px;margin:10px auto 4px;font-weight:800;color:var(--ink-soft)}
+.adedonha-timebar{max-width:460px;height:10px;border-radius:999px;background:var(--lilac-100,#efe7fb);overflow:hidden;margin:0 auto}
+.adedonha-timefill{height:100%;background:#a78bfa;border-radius:999px;transition:width .25s linear}
+.adedonha-cat-paws{display:inline-flex;gap:2px;align-items:center}
+.paw-svg{width:20px;height:20px;fill:currentColor;display:block}
+.adedonha-cat-paws .paw-on{color:#e11d48;opacity:1}
+.adedonha-cat-paws .paw-off{color:#c4b5fd;opacity:.45}
+.adedonha-msg{display:block;font-size:.82rem;font-weight:700;color:#e11d63;min-height:1em}
+.adedonha-row.invalid .adedonha-input{border-color:#e11d63}
+.adedonha-selo{display:inline-block;background:#e05a8a;color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;border-radius:999px;padding:6px 16px;margin-bottom:8px}
+.adedonha-placar{font-family:"Baloo 2",sans-serif;font-size:1.35rem;font-weight:800;color:var(--lilac-700);margin-bottom:10px}
+.adedonha-confere-card{background:var(--card,#fff);border:2px solid var(--lilac-300,#cdb2f5);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.adedonha-confere-tema{font-weight:800;color:var(--lilac-700);margin-bottom:4px}
+.adedonha-confere-linha{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding:2px 0}
+.adedonha-riscada{text-decoration:line-through;opacity:.65}
+.adedonha-motivo{font-size:.82rem;font-weight:700;color:#e11d63}
+.adedonha-pts{font-family:"Baloo 2",sans-serif;font-weight:800;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.adedonha-pts.pts-10{background:#dcfce7;color:#15803d}
+.adedonha-pts.pts-5{background:#fef9c3;color:#a16207}
+.adedonha-pts.pts-0{background:#ffe4e6;color:#be123c}

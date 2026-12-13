@@ -720,92 +720,176 @@ const ADEDONHA_TEMAS = [
     "Meu ex é",
     "Minha vizinha é",
     "Coisa que só brasileiro entende",
-    "Nome de grupo de WhatsApp da família",
-    "Desculpa pra faltar no trabalho",
-    "Coisa que tem na casa da vó",
-    "Frase de tia no Natal",
-    "Apelido carinhoso pra namorado(a)",
-    "Coisa que eu faço escondida da minha mãe",
-    "Mentira que todo mundo já contou",
-    "Coisa de quem mora sozinho",
-    "Motivo pra cancelar o rolê",
-    "Coisa que dá gastura",
-    "Nome de pet de rico",
-    "Nome de pet de pobre",
-    "Coisa que tem no carro do brasileiro",
-    "Frase de motorista de ônibus",
-    "Coisa que só tem no Brasil",
-    "Motivo pra chorar no banho",
-    "Coisa que eu queria desver",
-    "Talento inútil",
-    "Coisa que me faz perder a paciência",
-    "Nome de banda de forró",
-    "Coisa que tem na feira",
-    "Frase pra terminar namoro",
-    "Coisa que a gente guarda e nunca usa"
+    "Coisa que tem na casa da vó"
 ];
-function adedonhaMotivo(resposta, letter, tema) {
-  const r = (resposta || "").trim();
-  if (!r) return "em branco";
-  if (r.length < 3) return "curtinha demais";
-  const norm = r.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-  if (norm[0] !== letter) return `não começa com ${letter}`;
-  if (!/[AEIOU]/.test(norm)) return "sem vogal";
-  if (!adedonhaValida(r, letter, tema)) return "não combina com o tema";
-  return "";
-}
 
-const ADEDONHA_GATO_FRASES = {"A": ["Acordar cedo no domingo", "Arroz com feijão da vó", "Abraço apertado", "Amigo que some no rolê", "Atrasar e culpar o trânsito", "Ar condicionado no talo", "Açaí com leite ninho", "Aniversário surpresa"], "B": ["Banho de chuva", "Bolo de cenoura com chocolate", "Brigar pelo controle da TV", "Beijo na testa", "Bolsa cheia de tranqueira", "Bater o dedinho na quina", "Brigadeiro de colher", "Barulho de obra às 7h"], "C": ["Café passado na hora", "Churrasco de domingo", "Chorar vendo filme", "Celular descarregando na rua", "Comer pizza fria de manhã", "Cantar no chuveiro", "Conta que chegou mais cara", "Cochilo depois do almoço"], "D": ["Dormir até tarde", "Dançar sem saber a letra", "Dinheiro achado no bolso", "Dar risada na hora errada", "Doce de leite na colher", "Despertador tocando de novo", "Dieta que começa segunda", "Dente doendo no feriado"], "E": ["Esquecer o guarda-chuva", "Espelho do elevador", "Estudar na véspera da prova", "Escondidinho de carne seca", "Elogio inesperado", "Esperar o ônibus lotado", "Escova de dentes velha", "Enjoar da mesma música"], "F": ["Festa junina da escola", "Feijoada de sábado", "Falar sozinha em casa", "Fila do banco", "Farofa crocante", "Foto tremida do rolê", "Friozinho com cobertor", "Fofoca contada pela metade"], "G": ["Gato dormindo no meu lugar", "Goiabada com queijo", "Guardar pote de sorvete com feijão", "Gastar o salário no pix", "Gritar gol do vizinho", "Geladeira vazia no domingo", "Gente que mastiga alto", "Guardar roupa pra ocasião especial"], "H": ["Hoje eu começo a academia", "História contada três vezes", "Hambúrguer com batata frita", "Hora extra não paga", "Hoje não, obrigada", "Hálito de alho no almoço", "Hoje eu mereço um docinho", "Humor de segunda-feira"], "I": ["Ir ao mercado com fome", "Iogurte vencido na geladeira", "Internet caindo no final do filme", "Ignorar a notificação", "Ir de pijama até a padaria", "Inventar desculpa pra faltar", "Irmão que pega minha roupa", "Ilusão de que vou economizar"], "L": ["Lasanha de domingo", "Lavar louça ouvindo música", "Ligar pra mãe do nada", "Limão na caipirinha", "Ler a mensagem e esquecer de responder", "Lanche da tarde caprichado", "Luz acesa esquecida", "Lembrar de vergonha antiga no banho"], "M": ["Miojo de madrugada", "Mãe chamando pelo nome completo", "Música grudada na cabeça", "Mandar áudio de cinco minutos", "Mesa posta pra visita", "Medo de barata voadora", "Manhã de sábado sem despertador", "Morder a língua comendo"], "N": ["Nunca mais eu bebo", "Namorar o travesseiro", "Não sei, só sei que foi assim", "Nuvem com formato de bicho", "Ninguém me chama pro rolê", "Nova temporada da série favorita", "Não aguento mais esse calor", "Nostalgia de desenho antigo"], "O": ["Ovo frito com arroz", "Ouvir a mesma história da tia", "Orelha quente de vergonha", "Olhar a geladeira sem fome", "Odeio acordar com barulho", "Oferta imperdível que era cilada", "Ovo de páscoa escondido", "Ouvir meu nome na rua"], "P": ["Pão de queijo quentinho", "Pedir desculpa sem ter culpa", "Praia no feriado lotada", "Pipoca com manteiga", "Pisar descalça no chão gelado", "Prometer que vou dormir cedo", "Parente perguntando do namoro", "Pizza de ontem no café da manhã"], "R": ["Rir até a barriga doer", "Roupa nova pra ficar em casa", "Reclamar do calor e do frio", "Remédio amargo", "Responder tudo bem querendo chorar", "Risoto de camarão", "Roubar batata frita do prato alheio", "Relógio despertando no sonho"], "S": ["Sorvete derretendo na mão", "Sexta-feira finalmente", "Saudade de comida da vó", "Sair sem guarda-chuva e chover", "Segredo contado pra todo mundo", "Sopa no friozinho", "Soneca de vinte minutos que vira três horas", "Sair de casa e voltar pra conferir a porta"], "T": ["Tapioca com queijo coalho", "Tropeçar na frente de todo mundo", "Tomar banho e esquecer a toalha", "Tia perguntando quando casa", "Trabalhar no feriado", "Torta de limão azedinha", "Tentar não rir na hora séria", "Telefone tocando e eu fingindo que não vi"], "V": ["Viajar sem roteiro", "Vergonha de cair na rua", "Vontade de doce depois do almoço", "Vizinho ouvindo música alta", "Vestir a roupa do avesso", "Viver de delivery na sexta", "Volta por cima depois do fora", "Vinho barato com as amigas"]};
-const ADEDONHA_GATO_CLASSICOS = {"Nome": {"A": "Ana", "B": "Beatriz", "C": "Clara", "D": "Daniela", "E": "Eduarda", "F": "Fernanda", "G": "Gabriela", "H": "Helena", "I": "Isabela", "L": "Larissa", "M": "Mariah", "N": "Natália", "O": "Olívia", "P": "Patrícia", "R": "Rafaela", "S": "Sophia", "T": "Thais", "V": "Valentina"}, "Animal": {"A": "Arara", "B": "Baleia", "C": "Cachorro", "D": "Doninha", "E": "Elefante", "F": "Formiga", "G": "Gato", "H": "Hipopótamo", "I": "Iguana", "L": "Leão", "M": "Macaco", "N": "Narval", "O": "Onça", "P": "Pato", "R": "Raposa", "S": "Sapo", "T": "Tartaruga", "V": "Vaca"}, "Fruta": {"A": "Abacaxi", "B": "Banana", "C": "Caju", "D": "Damasco", "E": "Embaúba", "F": "Figo", "G": "Goiaba", "H": "Hortelã", "I": "Ingá", "L": "Laranja", "M": "Manga", "N": "Nectarina", "O": "Oiti", "P": "Pera", "R": "Romã", "S": "Siriguela", "T": "Tangerina", "V": "Vergamota"}, "Cor": {"A": "Azul", "B": "Branco", "C": "Cinza", "D": "Dourado", "E": "Esmeralda", "F": "Ferrugem", "G": "Grafite", "H": "Hortelã", "I": "Índigo", "L": "Lilás", "M": "Marrom", "N": "Negro", "O": "Ocre", "P": "Preto", "R": "Rosa", "S": "Salmão", "T": "Turquesa", "V": "Verde"}, "CEP (país, cidade, bairro…)": {"A": "Argentina", "B": "Brasil", "C": "Copacabana", "D": "Dinamarca", "E": "Espanha", "F": "França", "G": "Grécia", "H": "Holanda", "I": "Itália", "L": "Lisboa", "M": "México", "N": "Noruega", "O": "Osasco", "P": "Paris", "R": "Rio de Janeiro", "S": "São Paulo", "T": "Tóquio", "V": "Veneza"}, "Objeto": {"A": "Abajur", "B": "Bolsa", "C": "Celular", "D": "Dado", "E": "Espelho", "F": "Fogão", "G": "Geladeira", "H": "Helicóptero de brinquedo", "I": "Impressora", "L": "Livro", "M": "Mesa", "N": "Notebook", "O": "Óculos", "P": "Panela", "R": "Relógio", "S": "Sofá", "T": "Televisão", "V": "Violão"}, "Profissão": {"A": "Advogada", "B": "Bombeira", "C": "Cozinheira", "D": "Dentista", "E": "Engenheira", "F": "Farmacêutica", "G": "Garçonete", "H": "Historiadora", "I": "Ilustradora", "L": "Livraria", "M": "Médica", "N": "Nutricionista", "O": "Ourives", "P": "Professora", "R": "Repórter", "S": "Soldadora", "T": "Tradutora", "V": "Veterinária"}, "Comida": {"A": "Arroz carreteiro", "B": "Brigadeiro", "C": "Coxinha", "D": "Doce de leite", "E": "Escondidinho", "F": "Feijoada", "G": "Galinhada", "H": "Hambúrguer", "I": "Iogurte", "L": "Lasanha", "M": "Miojo", "N": "Nhoque", "O": "Omelete", "P": "Pizza", "R": "Risoto", "S": "Sopa", "T": "Tapioca", "V": "Vatapá"}};
-function adedonhaGatoRespostas(data, level) {
-  const total = data.temas.length;
-  const preenche = { mfacil: total - 1, facil: total - 1, medio: total - 1, dificil: total - 1, expert: total }[level];
-  const frases = shuffle(ADEDONHA_GATO_FRASES[data.letter] || []);
-  let fi = 0;
-  return data.temas.map((tema, ix) => {
-    if (ix >= preenche) return "";
-    const classico = (ADEDONHA_GATO_CLASSICOS[tema] || {})[data.letter];
-    if (classico) return classico;
-    return frases[fi++] || "";
-  });
-}
-function generateAdedonha(level) {
-  const cfg = { mfacil: [4, 120], facil: [5, 90], medio: [6, 75], dificil: [7, 60], expert: [8, 45] }[level];
-  const letter = choiceFresh("adedonha-letra", "ABCDEFGHILMNOPRSTV".split(""));
-  const temas = shuffle(ADEDONHA_TEMAS).slice(0, cfg[0]);
-  return { letter, temas, seconds: cfg[1] };
-}
-const ADEDONHA_ANIMAIS = ["PIOLHO","PULGA","CACHORRO","GATO","CAVALO","VACA","PORCO","GALINHA","PATO","PEIXE","COBRA","ARANHA","FORMIGA","MOSCA","MOSQUITO","BARATA","RATO","LEAO","TIGRE","ELEFANTE","GIRAFA","MACACO","URSO","LOBO","RAPOSA","COELHO","TARTARUGA","SAPO","PASSARO","BORBOLETA","ABELHA","CARAMUJO","MINHOCA","LAGARTO","JACARE","BALEIA","TUBARAO","POLVO","CARANGUEJO","PINGUIM","CORUJA","AGUIA","POMBO","PERU","OVELHA","CABRA","BURRO","ZEBRA","HIPOPOTAMO","RINOCERONTE","PANDA","KOALA","CANGURU"];
-function adedonhaValida(resposta, letter, tema) {
-  const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
-  const r = norm(resposta || "");
-  const t = norm(tema || "");
-  if (r.length < 3 || r[0] !== letter) return false;
-  // palavra solta de 3 letras só vale se for palavra de verdade (ovo, uva, mel...): "hor", "her", "hir" não valem
-  const TRES = ["OVO","UVA","MEL","SAL","CHA","PAO","MAE","PAI","CEU","MAR","SOL","LUA","RIO","RUA","GAS","GEL","COR","FLOR","PE","MAO","VO","TIA","TIO","CAO","BOI","REI","LEI","MES","ANO","DIA","LUZ","PAZ","VOZ","NUVEM"];
-  if (!r.includes(" ") && r.length === 3 && !TRES.includes(r)) return false;
-  // nome de pessoa não é coisa da cozinha/bolsa nem profissão
-  const NOMES = ["HEITOR","MARIA","JOAO","PEDRO","ANA","LUCAS","GABRIEL","RAFAEL","FELIPE","BRUNO","CARLOS","FERNANDA","JULIANA","CAMILA","LARISSA","BEATRIZ","GIOVANNA","MIGUEL","ARTHUR","BERNARDO","DAVI","LORENZO","THEO","HELENA","ALICE","LAURA","MANUELA","VALENTINA","SOPHIA","ISABELLA","HELOISA","LUIZA","JULIA","LORENA","LIVIA","MARIAH","DUDA","ENZO","GAEL","RAVI","NOAH","SAMUEL","ISAAC","BENJAMIN","LEVI","JOAQUIM","OTAVIO","VICENTE","EDUARDO","HENRIQUE","GUSTAVO","MURILO","PIETRO","ANTONIO","FRANCISCO","JOSE","MARCOS","PAULO","ANDRE","RODRIGO","THIAGO","VINICIUS","LEONARDO","MATHEUS","DIEGO","FABIO","RENATO","ALEXANDRE","RICARDO","EDUARDA","LETICIA","AMANDA","BRUNA","JESSICA","PATRICIA","ALINE","VANESSA","TATIANE","PRISCILA","DANIELA","CRISTIANE","FERNANDO","MARCELO","ROBERTO","SERGIO","ALAN","CAIO","IGOR","YURI","OTTO","HUGO","HUGO","ENRICO","HEITOR"];
-  if ((/^TEM N[AO]/.test(t) || t === "PROFISSAO" || t === "OBJETO") && NOMES.includes(r.split(" ")[0])) return false;
-  if (!/[AEIOU]/.test(r)) return false; // teclado amassado
-  // "tem na bolsa/cozinha/geladeira..." não aceita bicho (piolho na bolsa não vale!)
-  if (/^TEM N[AO]/.test(t) && ADEDONHA_ANIMAIS.includes(r.split(" ")[0])) return false;
-  // temas concretos (música, filme, cantor...) não aceitam substantivo comum solto: "coca" não é música
-  const COMUNS = ["COCA","CASA","CARRO","CACHORRO","GATO","COMIDA","CAFE","CERVEJA","CHOCOLATE","PAO","PIZZA","BANANA","MACA","AGUA","LEITE","QUEIJO","BOLO","MESA","CADEIRA","PORTA","JANELA","LIVRO","CELULAR","ROUPA","SAPATO","BOLA","FLOR","ARVORE","SOL","LUA","MAR","RIO","MONTANHA","PRAIA","ESCOLA","TRABALHO","DINHEIRO","AMOR","FELICIDADE"];
-  if (/(MUSICA|FILME|CANTOR|CELEBRIDADE|MARCA|PERSONAGEN|BANDA|SERIE)/.test(t) && COMUNS.includes(r)) return false;
-  if (t === "ANIMAL" && !ADEDONHA_ANIMAIS.some((a) => r.startsWith(a))) {
-    // animal fora da lista conhecida: aceita só se parecer nome de bicho (terminações comuns)
-    if (!/(INHO|INHA|AO|EIRO|EIRA)$/.test(r)) return false;
-  }
+const ADEDONHA_CONFIG = {
+  mfacil:  { temas: 4, segundos: 120, letras: "ABCDEFG LMPRSTV".replace(/ /g,""), gatoTenta: 3, gatoRitmo: 13 },
+  facil:   { temas: 5, segundos: 105, letras: "ABCDEFGHILMNOPRSTV", gatoTenta: 4, gatoRitmo: 10 },
+  medio:   { temas: 6, segundos: 90,  letras: "ABCDEFGH IJLMNOPRSTUV".replace(/ /g,""), gatoTenta: 5, gatoRitmo: 8 },
+  dificil: { temas: 7, segundos: 75,  letras: "ABCDEFGH IJLMNOPQRSTUVX".replace(/ /g,""), gatoTenta: 6, gatoRitmo: 6 },
+  expert:  { temas: 8, segundos: 60,  letras: "ABCDEFGH IJLMNOPQRSTUVXZ".replace(/ /g,""), gatoTenta: 8, gatoRitmo: 4.5 },
+};
+const ADEDONHA_BRANCO_GATO = ["cochilou nessa", "ficou olhando pro teto…", "só fez miau?", "travou olhando a patinha", "foi beber água e esqueceu", "pensou, pensou e nada", "deu branco total", "ficou lambendo a pata"];
+function adedonhaNorm(t){return (t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase().replace(/\s+/g," ");}
+const ADEDONHA_NOMES = "HEITOR MARIA JOAO PEDRO ANA LUCAS GABRIEL RAFAEL FELIPE BRUNO CARLOS FERNANDA JULIANA CAMILA LARISSA BEATRIZ GIOVANNA MIGUEL ARTHUR BERNARDO DAVI LORENZO THEO HELENA ALICE LAURA MANUELA VALENTINA SOPHIA ISABELLA HELOISA LUIZA JULIA LORENA LIVIA MARIAH DUDA ENZO GAEL RAVI NOAH SAMUEL ISAAC BENJAMIN LEVI JOAQUIM OTAVIO VICENTE EDUARDO HENRIQUE GUSTAVO MURILO PIETRO ANTONIO FRANCISCO JOSE MARCOS PAULO ANDRE RODRIGO THIAGO VINICIUS LEONARDO MATHEUS DIEGO FABIO RENATO ALEXANDRE RICARDO EDUARDA LETICIA AMANDA BRUNA JESSICA PATRICIA ALINE VANESSA TATIANE PRISCILA DANIELA CRISTIANE FERNANDO MARCELO ROBERTO SERGIO ALAN CAIO IGOR YURI OTTO HUGO ENRICO CHICO CAETANO GIL RITA ANITTA IVETE CLAUDIA XUXA ZECA JORGE QUINCAS ULISSES XAVIER ZELIA".split(" ");
+const ADEDONHA_ANIMAIS = "PIOLHO PULGA CACHORRO GATO CAVALO VACA PORCO GALINHA PATO PEIXE COBRA ARANHA FORMIGA MOSCA MOSQUITO BARATA RATO LEAO TIGRE ELEFANTE GIRAFA MACACO URSO LOBO RAPOSA COELHO TARTARUGA SAPO PASSARO BORBOLETA ABELHA CARAMUJO MINHOCA LAGARTO JACARE BALEIA TUBARAO POLVO CARANGUEJO PINGUIM CORUJA AGUIA POMBO PERU OVELHA CABRA BURRO ZEBRA HIPOPOTAMO RINOCERONTE PANDA KOALA CANGURU ARARA DONINHA IGUANA NARVAL ONCA QUATI URSO XEXEU ZEBRA JAGUATIRICA JABUTI URUBU".split(" ");
+const ADEDONHA_COMUNS = "COCA CASA CARRO CACHORRO GATO COMIDA CAFE CERVEJA CHOCOLATE PAO PIZZA BANANA MACA AGUA LEITE QUEIJO BOLO MESA CADEIRA PORTA JANELA LIVRO CELULAR ROUPA SAPATO BOLA FLOR ARVORE SOL LUA MAR RIO MONTANHA PRAIA ESCOLA TRABALHO DINHEIRO AMOR FELICIDADE HISTORIA COISA GENTE TEMPO DIA NOITE".split(" ");
+const ADEDONHA_TRES = "OVO UVA MEL SAL CHA PAO MAE PAI CEU MAR SOL LUA RIO RUA GAS GEL COR PE MAO TIA TIO CAO BOI REI LEI MES ANO DIA LUZ PAZ VOZ MEL FIO SUL".split(" ");
+const ADEDONHA_MARCAS = ["ADIDAS","APPLE","AVON","BRAHMA","COCA-COLA","DOVE","FIAT","FORD","GUCCI","HAVAIANAS","IPHONE","JOHNSON","KIBON","LEGO","MCDONALD","NATURA","NESTLE","NIKE","O BOTICARIO","PUMA","QUAKER","RENNER","SAMSUNG","TRAMONTINA","UNILEVER","VIVO","XIAOMI","ZARA","JEEP","UBER","NETFLIX","DISNEY","SHEIN","SHOPEE"];
+const ADEDONHA_INGLES = "APPLE BOOK CAT DOG EGG FISH GIRL HOUSE ICE JUICE KING LOVE MOON NIGHT ORANGE PINK QUEEN RAIN SUN TREE UMBRELLA VOICE WATER XMAS YELLOW ZOO HAPPY HELLO HOME STAR FRIEND FAMILY MUSIC SCHOOL TIME WORLD LIFE HAND DAY MAN WOMAN CHILD PEOPLE WAY YEAR WORK WEEK CASE POINT GOVERNMENT COMPANY SYSTEM PROGRAM QUESTION NIGHT PLAY".split(" ");
+const ADEDONHA_LUGARES = ["ARGENTINA","BRASIL","COPACABANA","DINAMARCA","ESPANHA","FRANCA","GRECIA","HOLANDA","ITALIA","LISBOA","MEXICO","NORUEGA","OSASCO","PARIS","PARAGUAI","PINHEIROS","RIO DE JANEIRO","SAO PAULO","TOQUIO","VENEZA","AVENIDA PAULISTA","JAPAO","QUITO","URUGUAI","XANGAI","ZURIQUE","CHILE","PERU","PORTUGAL","ALEMANHA","BAHIA","CEARA","GOIAS","MARANHAO","PARANA","SERGIPE","TOCANTINS","VITORIA","FORTALEZA","MANAUS","NATAL","RECIFE","SALVADOR","BELEM","CURITIBA","FLORIANOPOLIS","UBERLANDIA","JUIZ DE FORA","NOVA IGUACU","MESQUITA","DUQUE DE CAXIAS","NITEROI","SANTOS","CAMPINAS","LONDRINA","TERESINA","ARACAJU","MACEIO","JOAO PESSOA","PORTO ALEGRE","BELO HORIZONTE","BRASILIA","GOIANIA","CUIABA","PALMAS","BOA VISTA","MACAPA","RIO BRANCO","PORTO VELHO","SAO LUIS","CAMPO GRANDE"];
+const ADEDONHA_PERSONAGENS = ["HELLO KITTY","HOMEM-ARANHA","HULK","HARRY POTTER","HERMIONE","ALADIM","ARIEL","BELA","BRANCA DE NEVE","CINDERELA","DUMBO","ELSA","FIONA","GATO DE BOTAS","JASMINE","LILO","MICKEY","MINNIE","MOANA","MULAN","NEMO","OLAF","PATO DONALD","PETER PAN","PINOCCHIO","RAPUNZEL","SHREK","SIMBA","SNOOPY","STITCH","TARZAN","URSINHO POOH","VAIANA","WOODY","X-MEN","ZORRO","BATMAN","SUPERMAN","MULHER-MARAVILHA","FLASH","AQUAMAN","CORINGA","CHARADA","QUICO","CHAVES","CHIQUINHA","TURMA DA MONICA","MONICA","CEBOLINHA","CASCAO","MAGALI","JIMINY","PASCAL"];
+function palavraReal(w){
+  if (w.length===1) return "AEO".includes(w);
+  if (w.length===2) return /^(DE|DA|DO|EM|NO|NA|AO|AS|OS|UM|EU|ME|TE|SE|JA|SO|PA|VO|PE|MAO)$/.test(w) || /[AEIOU]/.test(w);
+  if (!/[AEIOU]/.test(w)) return false;
+  if (/(.)\1\1/.test(w)) return false;
+  if (/[^AEIOU]{4,}/.test(w)) return false;
+  if (/(QWERT|ASDF|ZXCV|QWER|ASDFG)/.test(w)) return false;
   return true;
 }
+function adedonhaValida(resposta, letter, tema){
+  const r=adedonhaNorm(resposta), t=adedonhaNorm(tema);
+  if (r.length<3 || r[0]!==letter) return false;
+  const palavras=r.split(/[\s-]+/).filter(Boolean);
+  if (!palavras.every(palavraReal)) return false;
+  if (palavras.length===1 && r.length===3 && !ADEDONHA_TRES.includes(r)) return false;
+  const primeira=palavras[0];
+  const ehNome=ADEDONHA_NOMES.includes(primeira);
+  const ehAnimal=ADEDONHA_ANIMAIS.includes(primeira);
+  const ehComum=ADEDONHA_COMUNS.includes(r);
+  // temas concretos de objeto/coisa em lugar
+  if (/^(TEM N[AO]|COISA QUE TEM|OBJETO)/.test(t)){
+    if (ehNome||ehAnimal) return false;
+    if (/^(HISTORIA|AMOR|FELICIDADE|SAUDADE|VERGONHA|MEDO|ALEGRIA|TRISTEZA|HOJE|ONTEM)/.test(r)) return false;
+    if (palavras.length>3) return false;
+    return true;
+  }
+  if (t==="ANIMAL") return ehAnimal || /(INHO|INHA|AO|EIRO|EIRA|INHO)$/.test(r) && palavras.length===1 && r.length>=5;
+  if (t==="NOME") return palavras.length<=2 && !ehComum && !ehAnimal;
+  if (t.startsWith("CEP")) return ADEDONHA_LUGARES.includes(r);
+  if (t==="PROFISSAO"){
+    if (ehNome) return false;
+    return palavras.length<=3 && /(DORA|DOR|EIRA|EIRO|ISTA|OLOGA|OLOGO|ARIA|ARIO|ENTE|ANTE|ICA|ICO|ORA|OR|EFE|UIZA|UIZ|ATRIZ|TOR|TRIZ|ISTA|NTE)$/.test(palavras[palavras.length-1]) || ["MEDICA","MEDICO","LIVRARIA","OURIVES","GARCONETE","JUIZA","ATRIZ","CANTORA","CANTOR"].includes(r);
+  }
+  if (t==="MARCAS") return ADEDONHA_MARCAS.includes(r);
+  if (t==="PALAVRAS EM INGLES") return ADEDONHA_INGLES.includes(r);
+  if (/PERSONAGEN/.test(t)) return ADEDONHA_PERSONAGENS.includes(r) || (palavras.length>=2 && !ehComum);
+  if (/(MUSICA|FILME)/.test(t)){
+    if (ehComum) return false;
+    if (palavras.length>=2) return true;
+    return ["EVA","ANA JULIA","FAROESTE","GAROTA","HEROI","ILUSAO","LUA","MARIA","NOITE","OLHOS","PRAIA","QUERO","ROSA","SAUDADE","TEMPO","VIDA"].includes(r) && r.length>=4;
+  }
+  if (/(CANTOR|CELEBRIDADE|ICONES)/.test(t)) return !ehComum && (ehNome || palavras.length>=2);
+  if (t==="FRUTA"||t==="COR"||t==="COMIDA"){
+    if (ehNome||ehAnimal) return false;
+    return true;
+  }
+  // temas subjetivos/engraçados: frase absurda que combina vale; palavra inventada não
+  if (palavras.length===1 && r.length<4 && !ADEDONHA_TRES.includes(r)) return false;
+  return true;
+}
+function adedonhaMotivo(resposta, letter, tema){
+  const bruto=(resposta||"").trim(), r=adedonhaNorm(resposta), t=adedonhaNorm(tema);
+  if (!bruto) return "em branco";
+  if (r.length<3) return "curtinha demais";
+  if (r[0]!==letter) return `não começa com ${letter}`;
+  if (!/[AEIOU]/.test(r)) return "sem vogal — palavra inventada?";
+  if (!r.includes(" ") && r.length===3 && !ADEDONHA_TRES.includes(r)) return "isso não é palavra de verdade";
+  if (adedonhaValida(resposta,letter,tema)) return "";
+  if (/^(TEM N[AO]|OBJETO)/.test(t) && ADEDONHA_NOMES.includes(r.split(" ")[0])) return "nome de pessoa não é coisa daí";
+  if (/^(TEM N[AO])/.test(t) && ADEDONHA_ANIMAIS.includes(r.split(" ")[0])) return "bicho não vale nesse tema";
+  if (t==="MARCAS") return "marca inventada não vale";
+  if (t.startsWith("CEP")) return "isso não é país, cidade nem bairro";
+  if (t==="PALAVRAS EM INGLES") return "isso não é inglês";
+  return "não combina com o tema";
+}
+const ADEDONHA_GATO_FRASES = {"A": ["Acordar cedo no domingo", "Arroz com feijão da vó", "Abraço apertado", "Amigo que some no rolê", "Atrasar e culpar o trânsito", "Ar condicionado no talo", "Açaí com leite ninho", "Aniversário surpresa"], "B": ["Banho de chuva", "Bolo de cenoura com chocolate", "Brigar pelo controle da TV", "Beijo na testa", "Bolsa cheia de tranqueira", "Bater o dedinho na quina", "Brigadeiro de colher", "Barulho de obra às 7h"], "C": ["Café passado na hora", "Churrasco de domingo", "Chorar vendo filme", "Celular descarregando na rua", "Comer pizza fria de manhã", "Cantar no chuveiro", "Conta que chegou mais cara", "Cochilo depois do almoço"], "D": ["Dormir até tarde", "Dançar sem saber a letra", "Dinheiro achado no bolso", "Dar risada na hora errada", "Doce de leite na colher", "Despertador tocando de novo", "Dieta que começa segunda", "Dente doendo no feriado"], "E": ["Esquecer o guarda-chuva", "Espelho do elevador", "Estudar na véspera da prova", "Escondidinho de carne seca", "Elogio inesperado", "Esperar o ônibus lotado", "Escova de dentes velha", "Enjoar da mesma música"], "F": ["Festa junina da escola", "Feijoada de sábado", "Falar sozinha em casa", "Fila do banco", "Farofa crocante", "Foto tremida do rolê", "Friozinho com cobertor", "Fofoca contada pela metade"], "G": ["Gato dormindo no meu lugar", "Goiabada com queijo", "Guardar pote de sorvete com feijão", "Gastar o salário no pix", "Gritar gol do vizinho", "Geladeira vazia no domingo", "Gente que mastiga alto", "Guardar roupa pra ocasião especial"], "H": ["Hoje eu começo a academia", "História contada três vezes", "Hambúrguer com batata frita", "Hora extra não paga", "Hoje não, obrigada", "Hálito de alho no almoço", "Hoje eu mereço um docinho", "Humor de segunda-feira"], "I": ["Ir ao mercado com fome", "Iogurte vencido na geladeira", "Internet caindo no final do filme", "Ignorar a notificação", "Ir de pijama até a padaria", "Inventar desculpa pra faltar", "Irmão que pega minha roupa", "Ilusão de que vou economizar"], "L": ["Lasanha de domingo", "Lavar louça ouvindo música", "Ligar pra mãe do nada", "Limão na caipirinha", "Ler a mensagem e esquecer de responder", "Lanche da tarde caprichado", "Luz acesa esquecida", "Lembrar de vergonha antiga no banho"], "M": ["Miojo de madrugada", "Mãe chamando pelo nome completo", "Música grudada na cabeça", "Mandar áudio de cinco minutos", "Mesa posta pra visita", "Medo de barata voadora", "Manhã de sábado sem despertador", "Morder a língua comendo"], "N": ["Nunca mais eu bebo", "Namorar o travesseiro", "Não sei, só sei que foi assim", "Nuvem com formato de bicho", "Ninguém me chama pro rolê", "Nova temporada da série favorita", "Não aguento mais esse calor", "Nostalgia de desenho antigo"], "O": ["Ovo frito com arroz", "Ouvir a mesma história da tia", "Orelha quente de vergonha", "Olhar a geladeira sem fome", "Odeio acordar com barulho", "Oferta imperdível que era cilada", "Ovo de páscoa escondido", "Ouvir meu nome na rua"], "P": ["Pão de queijo quentinho", "Pedir desculpa sem ter culpa", "Praia no feriado lotada", "Pipoca com manteiga", "Pisar descalça no chão gelado", "Prometer que vou dormir cedo", "Parente perguntando do namoro", "Pizza de ontem no café da manhã"], "R": ["Rir até a barriga doer", "Roupa nova pra ficar em casa", "Reclamar do calor e do frio", "Remédio amargo", "Responder tudo bem querendo chorar", "Risoto de camarão", "Roubar batata frita do prato alheio", "Relógio despertando no sonho"], "S": ["Sorvete derretendo na mão", "Sexta-feira finalmente", "Saudade de comida da vó", "Sair sem guarda-chuva e chover", "Segredo contado pra todo mundo", "Sopa no friozinho", "Soneca de vinte minutos que vira três horas", "Sair de casa e voltar pra conferir a porta"], "T": ["Tapioca com queijo coalho", "Tropeçar na frente de todo mundo", "Tomar banho e esquecer a toalha", "Tia perguntando quando casa", "Trabalhar no feriado", "Torta de limão azedinha", "Tentar não rir na hora séria", "Telefone tocando e eu fingindo que não vi"], "V": ["Viajar sem roteiro", "Vergonha de cair na rua", "Vontade de doce depois do almoço", "Vizinho ouvindo música alta", "Vestir a roupa do avesso", "Viver de delivery na sexta", "Volta por cima depois do fora", "Vinho barato com as amigas"]};
+const ADEDONHA_GATO_CLASSICOS = {"Nome": {"A": "Ana", "B": "Beatriz", "C": "Clara", "D": "Daniela", "E": "Eduarda", "F": "Fernanda", "G": "Gabriela", "H": "Helena", "I": "Isabela", "L": "Larissa", "M": "Mariah", "N": "Natália", "O": "Olívia", "P": "Patrícia", "R": "Rafaela", "S": "Sophia", "T": "Thais", "V": "Valentina"}, "Animal": {"A": "Arara", "B": "Baleia", "C": "Cachorro", "D": "Doninha", "E": "Elefante", "F": "Formiga", "G": "Gato", "H": "Hipopótamo", "I": "Iguana", "L": "Leão", "M": "Macaco", "N": "Narval", "O": "Onça", "P": "Pato", "R": "Raposa", "S": "Sapo", "T": "Tartaruga", "V": "Vaca"}, "Fruta": {"A": "Abacaxi", "B": "Banana", "C": "Caju", "D": "Damasco", "E": "Embaúba", "F": "Figo", "G": "Goiaba", "H": "Hortelã", "I": "Ingá", "L": "Laranja", "M": "Manga", "N": "Nectarina", "O": "Oiti", "P": "Pera", "R": "Romã", "S": "Siriguela", "T": "Tangerina", "V": "Vergamota"}, "Cor": {"A": "Azul", "B": "Branco", "C": "Cinza", "D": "Dourado", "E": "Esmeralda", "F": "Ferrugem", "G": "Grafite", "H": "Hortelã", "I": "Índigo", "L": "Lilás", "M": "Marrom", "N": "Negro", "O": "Ocre", "P": "Preto", "R": "Rosa", "S": "Salmão", "T": "Turquesa", "V": "Verde"}, "CEP (país, cidade, bairro…)": {"A": "Argentina", "B": "Brasil", "C": "Copacabana", "D": "Dinamarca", "E": "Espanha", "F": "França", "G": "Grécia", "H": "Holanda", "I": "Itália", "L": "Lisboa", "M": "México", "N": "Noruega", "O": "Osasco", "P": "Paris", "R": "Rio de Janeiro", "S": "São Paulo", "T": "Tóquio", "V": "Veneza"}, "Objeto": {"A": "Abajur", "B": "Bolsa", "C": "Celular", "D": "Dado", "E": "Espelho", "F": "Fogão", "G": "Geladeira", "H": "Helicóptero de brinquedo", "I": "Impressora", "L": "Livro", "M": "Mesa", "N": "Notebook", "O": "Óculos", "P": "Panela", "R": "Relógio", "S": "Sofá", "T": "Televisão", "V": "Violão"}, "Profissão": {"A": "Advogada", "B": "Bombeira", "C": "Cozinheira", "D": "Dentista", "E": "Engenheira", "F": "Farmacêutica", "G": "Garçonete", "H": "Historiadora", "I": "Ilustradora", "L": "Livraria", "M": "Médica", "N": "Nutricionista", "O": "Ourives", "P": "Professora", "R": "Repórter", "S": "Soldadora", "T": "Tradutora", "V": "Veterinária"}, "Comida": {"A": "Arroz carreteiro", "B": "Brigadeiro", "C": "Coxinha", "D": "Doce de leite", "E": "Escondidinho", "F": "Feijoada", "G": "Galinhada", "H": "Hambúrguer", "I": "Iogurte", "L": "Lasanha", "M": "Miojo", "N": "Nhoque", "O": "Omelete", "P": "Pizza", "R": "Risoto", "S": "Sopa", "T": "Tapioca", "V": "Vatapá"}};
 
+Object.assign(ADEDONHA_GATO_FRASES, {
+  J:["Jogar conversa fora","Janta de domingo na vó","Jogar o lixo fora","Jeito de pedir desculpa","Janela aberta no calor","Jogar truco com os amigos","Jantar miojo de novo","Jogar a toalha"],
+  Q:["Querer doce depois do almoço","Quase cair na rua","Querer dormir mais cinco minutos","Queijo derretido no pão","Querer sumir da festa","Quase chorar de rir","Querer repetir o prato","Quebrar o copo da vó"],
+  U:["Um abraço apertado","Um docinho depois do almoço","Um cochilo no sofá","Uma fofoca bem contada","Um banho demorado","Uma desculpa esfarrapada","Um pix inesperado","Uma vergonha antiga lembrada no banho"],
+  X:["Xingar o trânsito baixinho","Xícara de café quentinho","Xeretar a geladeira de madrugada","Xampu no olho no banho","Xingar a impressora","Xícara quebrada da vó","Xeretar o celular alheio","Xingar o despertador"],
+  Z:["Zerar a série num fim de semana","Zombar do próprio tombo","Zangar e depois pedir desculpa","Zumbido de mosquito de madrugada","Zerar a geladeira no domingo","Zombar da dieta na segunda","Zangar com o Wi-Fi caindo","Zerar o saldo no pix"],
+});
+const ADEDONHA_OBJETOS = {A:"Abajur",B:"Bolsa",C:"Celular",D:"Dado",E:"Espelho",F:"Fogão",G:"Geladeira",H:"Hidratante",I:"Impressora",J:"Jarra",L:"Livro",M:"Mesa",N:"Notebook",O:"Óculos",P:"Panela",Q:"Quadro",R:"Relógio",S:"Sofá",T:"Televisão",U:"Umidificador",V:"Violão",X:"Xícara",Z:"Zíper"};
+const ADEDONHA_COZINHA = {A:"Azeite",B:"Bule",C:"Colher",D:"Descascador",E:"Escorredor",F:"Frigideira",G:"Garfo",H:"Hortelã",I:"Isqueiro",J:"Jarra",L:"Liquidificador",M:"Manteiga",N:"Noz-moscada",O:"Óleo",P:"Panela",Q:"Queijo ralado",R:"Ralador",S:"Sal",T:"Tábua de corte",U:"Utensílio de silicone",V:"Vinagre",X:"Xícara",Z:"Zester"};
+const ADEDONHA_BOLSA = {A:"Agenda",B:"Batom",C:"Carteira",D:"Documento",E:"Espelho",F:"Fone de ouvido",G:"Guarda-chuva",H:"Hidratante labial",I:"Identidade",J:"Jaqueta dobrada",L:"Lenço",M:"Moeda",N:"Necessaire",O:"Óculos de sol",P:"Perfume",Q:"Quadro de remédios",R:"Recibo",S:"Sombrinha",T:"Telefone",U:"Umidificador portátil",V:"Vale-transporte",X:"Xuxinha de cabelo",Z:"Zíper reserva"};
+const ADEDONHA_GELADEIRA = {A:"Alface",B:"Bolo",C:"Cenoura",D:"Doce de leite",E:"Espinafre",F:"Frango",G:"Goiabada",H:"Hortelã",I:"Iogurte",J:"Jiló",L:"Leite",M:"Manteiga",N:"Nata",O:"Ovo",P:"Presunto",Q:"Queijo",R:"Requeijão",S:"Suco",T:"Tomate",U:"Uva",V:"Verdura",X:"Xarope",Z:"Zucchini"};
+function adedonhaBanco(tema, letter){
+  const t=adedonhaNorm(tema);
+  const classico=(ADEDONHA_GATO_CLASSICOS[tema]||{})[letter];
+  if (classico) return classico;
+  if (t==="TEM NA COZINHA") return ADEDONHA_COZINHA[letter]||"";
+  if (t==="TEM NA BOLSA") return ADEDONHA_BOLSA[letter]||"";
+  if (t==="TEM NA GELADEIRA") return ADEDONHA_GELADEIRA[letter]||"";
+  if (/^(TEM N[AO]|COISA QUE TEM|OBJETO)/.test(t)) return ADEDONHA_OBJETOS[letter]||"";
+  if (t==="MARCAS"){ const m=ADEDONHA_MARCAS.find(x=>adedonhaNorm(x)[0]===letter); return m?m.charAt(0)+m.slice(1).toLowerCase():""; }
+  if (t==="PALAVRAS EM INGLES"){ const m=ADEDONHA_INGLES.find(x=>x[0]===letter); return m?m.charAt(0)+m.slice(1).toLowerCase():""; }
+  if (t.startsWith("CEP")){ const m=ADEDONHA_LUGARES.find(x=>x[0]===letter); return m?m.charAt(0)+m.slice(1).toLowerCase():""; }
+  if (/PERSONAGEN/.test(t)){ const m=ADEDONHA_PERSONAGENS.find(x=>adedonhaNorm(x)[0]===letter); return m||""; }
+  if (/(MUSICA)/.test(t)) return ({A:"Amor de verdade",B:"Banho de chuva",C:"Céu azul",D:"Dança da solidão",E:"Evidências",F:"Faroeste caboclo",G:"Garota de Ipanema",H:"Hoje eu quero sair só",I:"Ilusão à toa",J:"Janta",L:"Luar do sertão",M:"Maria Maria",N:"Noite do prazer",O:"Olhos nos olhos",P:"Parado no bailão",Q:"Quero te encontrar",R:"Rosa",S:"Saudade da Bahia",T:"Trem das onze",U:"Um dia de domingo",V:"Vou de táxi",X:"Xote das meninas",Z:"Zé do caroço"})[letter]||"";
+  if (/(FILME)/.test(t)) return ({A:"Auto da compadecida",B:"Bacurau",C:"Central do Brasil",D:"Divertida mente",E:"Encanto",F:"Frozen",G:"Gente grande",H:"Harry Potter",I:"Interestelar",J:"Jumanji",L:"Lilo e Stitch",M:"Moana",N:"Nemo",O:"O rei leão",P:"Procurando Nemo",Q:"Quatro casamentos e um funeral",R:"Ratatouille",S:"Shrek",T:"Titanic",U:"Up altas aventuras",V:"Vida de inseto",X:"X-Men",Z:"Zootopia"})[letter]||"";
+  return "";
+}
+function adedonhaRespostaBanco(tema, letter, usadas){
+  const usadasNorm=new Set((usadas||[]).map(adedonhaNorm));
+  const direta=adedonhaBanco(tema,letter);
+  if (direta && adedonhaValida(direta,letter,tema) && !usadasNorm.has(adedonhaNorm(direta))) return direta;
+  const frases=shuffle([...(ADEDONHA_GATO_FRASES[letter]||[])]);
+  for (const f of frases){ if (adedonhaValida(f,letter,tema) && !usadasNorm.has(adedonhaNorm(f))) return f; }
+  return direta && adedonhaValida(direta,letter,tema) ? direta : "";
+}
+function adedonhaGatoPlano(data, level, competitivo){
+  const cfg=ADEDONHA_CONFIG[level]; const total=data.temas.length;
+  const tenta=competitivo?total:Math.min(cfg.gatoTenta,total);
+  const ordem=shuffle(data.temas.map((_,i)=>i)).slice(0,tenta);
+  const usadas=[]; const respostas={};
+  for (const ix of ordem){ const r=adedonhaRespostaBanco(data.temas[ix],data.letter,usadas); respostas[ix]=r; if(r) usadas.push(r); }
+  return {ordem,respostas,tenta};
+}
+function adedonhaGatoRespostas(data, level, competitivo, respondidos, plano){
+  const cfg=ADEDONHA_CONFIG[level];
+  const total=data.temas.length;
+  const tenta=competitivo?total:Math.min(cfg.gatoTenta,total);
+  const p=plano||adedonhaGatoPlano(data,level,competitivo);
+  const limite=respondidos==null?p.tenta:Math.min(respondidos,p.tenta);
+  const respondidosSet=new Set(p.ordem.slice(0,limite));
+  return data.temas.map((tema,ix)=>respondidosSet.has(ix)?(p.respostas[ix]||""):"");
+}
+function adedonhaPontuar(respostas, gato, letter, temas, dicas){
+  const vistos=new Set(); let voce=0, gatinho=0;
+  const linhas=temas.map((tema,ix)=>{
+    const resp=respostas[ix]||"", g=gato[ix]||"";
+    let motivo=adedonhaMotivo(resp,letter,tema);
+    const chave=adedonhaNorm(resp);
+    if (!motivo && vistos.has(chave)) motivo="resposta repetida";
+    if (!motivo) vistos.add(chave);
+    const gatoMotivo=g?adedonhaMotivo(g,letter,tema):"em branco";
+    const igual=!motivo && !gatoMotivo && chave===adedonhaNorm(g);
+    const comDica=!!(dicas&&dicas[ix]);
+    const ptsVoce=motivo?0:(igual||comDica?5:10);
+    const ptsGato=gatoMotivo?0:(igual?5:10);
+    voce+=ptsVoce; gatinho+=ptsGato;
+    return {tema,resposta:resp,motivo,ptsVoce,gato:g,gatoMotivo,ptsGato,igual,comDica};
+  });
+  return {linhas,voce,gatinho,venceu:voce>=gatinho};
+}
+function generateAdedonha(level){
+  const cfg=ADEDONHA_CONFIG[level]||ADEDONHA_CONFIG.facil;
+  const letter=choiceFresh("adedonha-letra", cfg.letras.split(""));
+  const temas=shuffle(ADEDONHA_TEMAS).slice(0,cfg.temas);
+  return {letter,temas,seconds:cfg.segundos};
+}
 /* exporta a lógica pura para testes em Node */
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { CROSS_BANK, SEARCH_THEMES, CRYPTO_PHRASES, generateCrossGrid, numberSlots,
     slotCells, generateWordSearch, generateNumerex, slotsFromPattern, generateSudoku,
     sudokuSolutions, sudokuValidComplete, generateCrypto, mastermindScore, generateSenha, stripAccents,
-    generateForca, generateAdivinha, scoreGuess, guessBank, generateEscada, escadaPath, generateBingo, bingoLines, generateAdedonha, adedonhaValida, ADEDONHA_TEMAS };
+    generateForca, generateAdivinha, scoreGuess, guessBank, generateEscada, escadaPath, generateBingo, bingoLines, generateAdedonha, adedonhaValida, adedonhaMotivo, adedonhaPontuar, adedonhaRespostaBanco, adedonhaGatoRespostas, adedonhaGatoPlano, ADEDONHA_TEMAS, ADEDONHA_CONFIG };
 }
 
 /* ================= progresso salvo no aparelho ================= */
@@ -903,12 +987,12 @@ const GAMES = {
   escada:    { icon: "↗", name: "Escada de Palavras", page: 40, color: "#2f9e6e",
                tagline: "Troque uma letra por vez até chegar lá",
                howto: "Comece na primeira palavra e chegue na palavra-alvo trocando só uma letra por vez — cada degrau precisa ser uma palavra de verdade. Ex.: GATO → PATO → RATO." },
-  adedonha:  { icon: "✋", name: "Adedonha", page: 48, color: "#e07840",
-               tagline: "STOP! Temas malucos contra o relógio",
-               howto: "Sorteia uma letra e você preenche cada tema com uma resposta que comece com ela, correndo contra o relógio e contra o gatinho. Preencheu tudo? Aperta STOP! Cada resposta válida vale 10 pontos, e sobrar tempo dá bônus." },
   bingo:     { icon: "●", name: "Bingo", page: 44, color: "#e05a8a",
                tagline: "Corrida de bingo contra o gatinho",
                howto: "Corrida contra os gatinhos! Escolha o modo (números, símbolos, desenhos ou misto), quantos gatinhos adversários e quantas cartelas você quer. Sorteie as bolinhas e toque nos itens da sua cartela para marcar. Quem completar a meta primeiro ganha — empate na mesma bolinha é vitória sua." },
+  adedonha:  { icon: "✦", name: "Adedonha Brasileira", page: 48, color: "#e07840",
+               tagline: "STOP! Temas malucos contra o gatinho",
+               howto: "Sorteia uma letra e você preenche cada tema com uma resposta que comece com ela, correndo contra o relógio e contra o gatinho. Resposta só sua vale 10 pontos, igual à dele ou com diquinha vale 5, em branco ou inválida vale 0. No modo Competitivo o gatinho corre rapidinho e pode gritar STOP antes de você!" },
 };
 
 /* ================= estado da tela ================= */
@@ -2450,186 +2534,240 @@ BUILDERS.bingo = function (level) {
 
 
 /* ---------- Adedonha ---------- */
+const PAW_SVG = '<svg class="paw-svg" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.4"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="6.8" rx="2.2" ry="3" transform="rotate(-6 8.6 6.8)"/><ellipse cx="15.4" cy="6.8" rx="2.2" ry="3" transform="rotate(6 15.4 6.8)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg>';
 BUILDERS.adedonha = function (level) {
   const data = generateAdedonha(level);
-  const ritmoMult = { normal: 1, competitivo: 0.4 }[localStorage.getItem("gatexAdedonhaRitmo") || "normal"] || 1;
-  data.seconds = Math.max(15, Math.round(data.seconds * ritmoMult));
-  let left = data.seconds, over = false, timerId = null;
+  const cfg = ADEDONHA_CONFIG[level];
+  const ritmoAtual = localStorage.getItem("gatexAdedonhaRitmo") === "competitivo" ? "competitivo" : "normal";
+  const competitivo = ritmoAtual === "competitivo";
+  const plano = adedonhaGatoPlano(data, level, competitivo);
+  let left = data.seconds, over = false, timerId = null, startedAt = null, warned = false;
+  const dicas = data.temas.map(() => false);
   const board = el("div", "adedonha-board");
-  const top = el("div", "adedonha-top");
   const tudoEl = el("div", "adedonha-tudo", "SORTEANDO A LETRA…");
   board.appendChild(tudoEl);
+  const top = el("div", "adedonha-top");
   const letterEl = el("div", "adedonha-letter spinning", "?");
   top.appendChild(letterEl);
-  const clock = el("div", "adedonha-clock", `⏱ ${left}s`);
-  top.appendChild(clock);
   board.appendChild(top);
-  const ritmoAtual = localStorage.getItem("gatexAdedonhaRitmo") || "normal";
-  const ritmoRow = el("div", "adedonha-ritmo");
-  ritmoRow.appendChild(el("span", null, "Ritmo do gatinho:"));
-  [["normal", "🐾 Normal"], ["competitivo", "⚡ Competitivo"]].forEach(([id, label]) => {
-    const b = el("button", "adedonha-ritmo-btn" + (ritmoAtual === id ? " active" : ""), label);
-    b.type = "button";
-    b.addEventListener("click", () => {
-      localStorage.setItem("gatexAdedonhaRitmo", id);
-      startGame("adedonha", level);
+  // barra de tempo ◷ Ns + X de N temas
+  const timeRow = el("div", "adedonha-time-row");
+  const clock = el("span", "adedonha-clock", `◷ ${left}s`);
+  const countEl = el("span", "adedonha-count", `0 de ${data.temas.length} temas`);
+  timeRow.appendChild(clock); timeRow.appendChild(countEl);
+  board.appendChild(timeRow);
+  const timeBar = el("div", "adedonha-timebar");
+  const timeFill = el("div", "adedonha-timefill");
+  timeFill.style.width = "100%";
+  timeBar.appendChild(timeFill); board.appendChild(timeBar);
+  // seletor de ritmo
+  function ritmoSelector(onPick) {
+    const row = el("div", "adedonha-ritmo");
+    row.appendChild(el("span", null, "Ritmo do gatinho:"));
+    [["normal", "♡ Normal"], ["competitivo", "» Competitivo"]].forEach(([id, label]) => {
+      const b = el("button", "adedonha-ritmo-btn" + (ritmoAtual === id ? " active" : ""), label);
+      b.type = "button"; b.setAttribute("aria-pressed", ritmoAtual === id ? "true" : "false");
+      b.addEventListener("click", () => onPick(id));
+      row.appendChild(b);
     });
-    ritmoRow.appendChild(b);
-  });
-  board.appendChild(ritmoRow);
-  const catBarWrap = el("div", "adedonha-catbar-wrap");
-  const catHead = el("div", "adedonha-cat-head");
-  catHead.appendChild(el("span", "adedonha-cat-label", "🐱 Gatinho correndo »»"));
-  const catPaws = el("span", "adedonha-cat-paws", data.temas.map(() => "🐾").join(" "));
-  catHead.appendChild(catPaws);
-  const catCount = el("span", "adedonha-cat-count", `0 de ${data.temas.length}`);
-  catHead.appendChild(catCount);
-  catBarWrap.appendChild(catHead);
-  const catBar = el("div", "adedonha-catbar");
-  const catFill = el("div", "adedonha-catfill");
-  catBar.appendChild(catFill);
-  catBarWrap.appendChild(catBar);
-  const catWarn = el("div", "adedonha-cat-warn", "");
-  catBarWrap.appendChild(catWarn);
-  board.appendChild(catBarWrap);
+    return row;
+  }
+  board.appendChild(ritmoSelector((id) => {
+    localStorage.setItem("gatexAdedonhaRitmo", id);
+    startGame("adedonha", level);
+  }));
+  // barrinha do gatinho só no competitivo
+  let catPaws = null, catCount = null, catFill = null, catWarn = null;
+  if (competitivo) {
+    const wrap = el("div", "adedonha-catbar-wrap");
+    const head = el("div", "adedonha-cat-head");
+    head.appendChild(el("span", "adedonha-cat-label", "Gatinho correndo »»"));
+    catPaws = el("span", "adedonha-cat-paws");
+    catPaws.innerHTML = data.temas.map(() => `<span class="paw-off">${PAW_SVG}</span>`).join("");
+    head.appendChild(catPaws);
+    catCount = el("span", "adedonha-cat-count", `0 de ${data.temas.length}`);
+    head.appendChild(catCount);
+    wrap.appendChild(head);
+    const bar = el("div", "adedonha-catbar");
+    catFill = el("div", "adedonha-catfill"); bar.appendChild(catFill); wrap.appendChild(bar);
+    catWarn = el("div", "adedonha-cat-warn", "");
+    wrap.appendChild(catWarn);
+    board.appendChild(wrap);
+  }
   const rows = el("div", "adedonha-rows");
   board.appendChild(rows);
-  const inputs = data.temas.map((tema, ix) => {
+  const inputs = [], marks = [], msgs = [];
+  data.temas.forEach((tema, ix) => {
     const row = el("label", "adedonha-row reveal-hidden");
     row.appendChild(el("span", "adedonha-tema", `${ix + 1}. ${tema}`));
     const input = el("input", "adedonha-input");
-    input.type = "text";
-    input.placeholder = `Começando com ${data.letter}...`;
-    input.autocomplete = "off";
-    input.disabled = true;
+    input.type = "text"; input.placeholder = `Começando com ${data.letter}...`;
+    input.autocomplete = "off"; input.disabled = true;
     row.appendChild(input);
     const mark = el("span", "adedonha-mark", "");
     row.appendChild(mark);
+    const msg = el("span", "adedonha-msg", "");
+    row.appendChild(msg);
     rows.appendChild(row);
-    input.addEventListener("input", () => {
-      const ok = adedonhaValida(input.value, data.letter, tema);
-      mark.textContent = input.value.trim() ? (ok ? "✓" : "✕") : "";
-      mark.className = "adedonha-mark " + (ok ? "ok" : "bad");
-      row.classList.toggle("filled", ok);
-    });
-    return input;
+    inputs.push(input); marks.push(mark); msgs.push(msg);
+    input.addEventListener("input", () => { dicas[ix] = false; paintRow(ix); paintCount(); });
   });
-  const stopBtn = el("button", "btn adedonha-stop", "STOP! ✋");
-  stopBtn.type = "button";
-  stopBtn.disabled = true;
+  function paintRow(ix) {
+    const v = inputs[ix].value, motivo = adedonhaMotivo(v, data.letter, data.temas[ix]);
+    const ok = !motivo;
+    marks[ix].textContent = v.trim() ? (ok ? "✓" : "✕") : "";
+    marks[ix].className = "adedonha-mark " + (ok ? "ok" : "bad");
+    msgs[ix].textContent = v.trim() && !ok ? motivo : (dicas[ix] && ok ? "com diquinha — vale 5 pts" : "");
+    inputs[ix].closest(".adedonha-row").classList.toggle("filled", ok);
+    inputs[ix].closest(".adedonha-row").classList.toggle("invalid", !!v.trim() && !ok);
+  }
+  function validCount() {
+    const seen = new Set(); let n = 0;
+    inputs.forEach((inp, ix) => {
+      if (adedonhaMotivo(inp.value, data.letter, data.temas[ix])) return;
+      const k = adedonhaNorm(inp.value); if (seen.has(k)) return; seen.add(k); n++;
+    });
+    return n;
+  }
+  function paintCount() { countEl.textContent = `${validCount()} de ${data.temas.length} temas`; }
+  const stopBtn = el("button", "btn adedonha-stop", "STOP!");
+  stopBtn.type = "button"; stopBtn.disabled = true;
   board.appendChild(stopBtn);
   $("boardWrap").appendChild(board);
   const side = el("div", "panel");
   side.appendChild(el("h4", null, "Como pontua"));
-  side.appendChild(el("p", null, "Cada tema preenchido com a letra certa vale 10 pontos. Terminar antes do gatinho e com tempo sobrando dá bônus. Se o tempo acabar, o gatinho grita STOP primeiro!"));
+  side.appendChild(el("p", null, "Resposta só sua: 10 pontos. Igual à do gatinho ou com diquinha: 5. Em branco ou inválida: 0. Quem fizer mais pontos ganha — empate é seu!"));
   $("side").appendChild(side);
 
+  function gatoRespondidos() {
+    if (!competitivo) return plano.tenta;
+    if (!startedAt) return 0;
+    const elapsed = (Date.now() - startedAt) / 1000;
+    return Math.min(data.temas.length, Math.floor(elapsed / cfg.gatoRitmo));
+  }
   function finish(byKitty) {
     if (over) return;
-    over = true;
-    clearInterval(timerId);
+    over = true; clearInterval(timerId);
     inputs.forEach((i) => { i.disabled = true; });
     stopBtn.disabled = true;
-    const seen = new Set();
-    const validas = inputs.filter((i, ix) => {
-      if (!adedonhaValida(i.value, data.letter, data.temas[ix])) return false;
-      const k = i.value.trim().toUpperCase();
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    }).length;
-    const pontos = validas * 10 + (byKitty ? 0 : left);
-    const gatoRespostas = adedonhaGatoRespostas(data, level);
+    const respondidos = byKitty && competitivo ? data.temas.length : gatoRespondidos();
+    const gato = adedonhaGatoRespostas(data, level, competitivo, respondidos, plano);
+    const placar = adedonhaPontuar(inputs.map((i) => i.value), gato, data.letter, data.temas, dicas);
     const conf = el("div", "adedonha-confere");
-    conf.appendChild(el("h4", null, "Conferência ✋"));
-    const seenConf = new Set();
-    inputs.forEach((inp, ix) => {
-      const tema = data.temas[ix];
-      let motivo = adedonhaMotivo(inp.value, data.letter, tema);
-      const k = inp.value.trim().toUpperCase();
-      if (!motivo && seenConf.has(k)) motivo = "resposta repetida";
-      if (!motivo) seenConf.add(k);
-      const row = el("div", "adedonha-confere-row " + (motivo ? "bad" : "ok"));
-      const gato = gatoRespostas[ix];
-      const igual = !motivo && gato && inp.value.trim().toUpperCase() === gato.toUpperCase();
-      const gatoPts = !gato ? 0 : igual ? 5 : 10;
-      row.textContent = `${motivo ? "✕" : "✓"} ${tema} — Você: ${inp.value.trim() || "—"} ${motivo ? `(${motivo} · 0 pts)` : igual ? "(igual ao gatinho · 5 pts)" : "(10 pts)"} · Gatinho: ${gato || "cochilou nessa 🐾"} (${gatoPts} pts)`;
-      conf.appendChild(row);
+    conf.appendChild(el("div", "adedonha-selo", byKitty ? "O gatinho gritou STOP primeiro!" : "Você gritou STOP!"));
+    conf.appendChild(el("div", "adedonha-placar", `Você ${placar.voce} × ${placar.gatinho} Gatinho`));
+    placar.linhas.forEach((l, ix) => {
+      const card = el("div", "adedonha-confere-card");
+      card.appendChild(el("div", "adedonha-confere-tema", `${ix + 1}. ${l.tema}`));
+      const voce = el("div", "adedonha-confere-linha");
+      const resp = el("span", l.motivo ? "adedonha-riscada" : "", `Você: ${l.resposta.trim() || "—"}`);
+      voce.appendChild(resp);
+      voce.appendChild(el("span", "adedonha-pts pts-" + l.ptsVoce, `${l.ptsVoce} pts`));
+      card.appendChild(voce);
+      if (l.motivo) card.appendChild(el("div", "adedonha-motivo", l.motivo));
+      else if (l.igual) card.appendChild(el("div", "adedonha-motivo", "igual ao gatinho"));
+      else if (l.comDica) card.appendChild(el("div", "adedonha-motivo", "com diquinha"));
+      const gat = el("div", "adedonha-confere-linha");
+      const branco = ADEDONHA_BRANCO_GATO[ix % ADEDONHA_BRANCO_GATO.length];
+      const gResp = l.gato ? `Gatinho: ${l.gato}` : `Gatinho: ${branco}`;
+      gat.appendChild(el("span", l.gato && l.gatoMotivo ? "adedonha-riscada" : "", gResp));
+      gat.appendChild(el("span", "adedonha-pts pts-" + l.ptsGato, `${l.ptsGato} pts`));
+      card.appendChild(gat);
+      if (l.gato && l.gatoMotivo) card.appendChild(el("div", "adedonha-motivo", l.gatoMotivo));
+      conf.appendChild(card);
     });
-    board.appendChild(conf);
-    setMessage("STOP! Conferindo as respostas… ✋", "good");
-    conf.scrollIntoView({ behavior: "smooth", block: "center" });
+    conf.appendChild(ritmoSelector((id) => {
+      localStorage.setItem("gatexAdedonhaRitmo", id);
+      conf.querySelectorAll(".adedonha-ritmo-btn").forEach((b) => b.classList.toggle("active", b.textContent.includes(id === "normal" ? "Normal" : "Competitivo")));
+      setMessage("Ritmo guardado pra próxima partida ♡");
+    }));
     const continuar = el("button", "btn adedonha-stop", "Continuar ★");
     continuar.type = "button";
     conf.appendChild(continuar);
+    board.appendChild(conf);
+    setMessage(byKitty ? "O gatinho gritou STOP! Conferindo…" : "STOP! Conferindo as respostas…", "good");
+    conf.scrollIntoView({ behavior: "smooth", block: "center" });
     continuar.addEventListener("click", () => {
-      if (!byKitty && validas === data.temas.length) {
-        winGame(`STOP! Você preencheu os ${data.temas.length} temas com a letra ${data.letter} e fez ${pontos} pontos, antes do gatinho! ✋★`);
-      } else if (!byKitty && validas >= Math.ceil(data.temas.length / 2)) {
-        winGame(`STOP! ${validas} de ${data.temas.length} temas válidos com a letra ${data.letter} — ${pontos} pontos! ✋`);
-      } else {
-        loseGame(byKitty ? "O gatinho gritou STOP primeiro! 🐾" : "Quase! Faltaram temas válidos.",
-                 `${validas} de ${data.temas.length} temas com a letra ${data.letter} · ${pontos} pontos`);
-      }
+      const texto = `Placar: você ${placar.voce} × ${placar.gatinho} gatinho, com a letra ${data.letter}.`;
+      if (placar.venceu) winGame(texto + (placar.voce === placar.gatinho ? " Empate é seu!" : ""));
+      else loseGame("O gatinho fez mais pontos desta vez.", texto);
     });
   }
-  stopBtn.addEventListener("click", () => finish(false));
-  function startTimer() {
-  timerId = setInterval(() => {
-    if (over || current.won) { clearInterval(timerId); return; }
-    left -= 1;
-    clock.textContent = `⏱ ${Math.max(left, 0)}s`;
-    const frac = Math.min(1, (data.seconds - left) / data.seconds);
-    catFill.style.width = `${frac * 100}%`;
-    const feitas = Math.min(data.temas.length, Math.floor(frac * data.temas.length));
-    catPaws.innerHTML = data.temas.map((_, i) => `<span class="${i < feitas ? "paw-on" : "paw-off"}">🐾</span>`).join(" ");
-    catCount.textContent = `${feitas} de ${data.temas.length}`;
-    catWarn.textContent = feitas >= data.temas.length - 1 ? "Ele está quase terminando — grita STOP!" : "";
-    if (left <= 10) clock.classList.add("urgent");
-    if (left <= 0) finish(true);
-  }, 1000);
-  }
-  // animação do sorteio: letra girando + temas aparecendo um a um
-  const LETRAS = "ABCDEFGHILMNOPRSTV".split("");
-  let spins = 0;
-  setMessage("Sorteando a letra e os temas… ✋");
-  const spinId = setInterval(() => {
-    letterEl.textContent = LETRAS[Math.floor(Math.random() * LETRAS.length)];
-    spins += 1;
-    if (spins >= 16) {
-      clearInterval(spinId);
-      letterEl.textContent = data.letter;
-      letterEl.classList.remove("spinning");
-      letterEl.classList.add("landed");
-      const rowEls = rows.querySelectorAll(".adedonha-row");
-      rowEls.forEach((row, i) => {
-        setTimeout(() => {
-          row.classList.remove("reveal-hidden");
-          row.classList.add("reveal");
-          if (i === rowEls.length - 1) {
-            inputs.forEach((inp) => { inp.disabled = false; });
-            stopBtn.disabled = false;
-            tudoEl.textContent = `TUDO COM A LETRA ${data.letter}!`;
-            setMessage(`Letra ${data.letter}! Valendo! ✋`, "good");
-            startTimer();
-            if (inputs[0]) inputs[0].focus();
-          }
-        }, 220 * (i + 1));
-      });
+  stopBtn.addEventListener("click", () => {
+    if (over) return;
+    if (!competitivo && !warned) {
+      const faltam = inputs.filter((inp, ix) => adedonhaMotivo(inp.value, data.letter, data.temas[ix])).length;
+      if (faltam > 0) {
+        warned = true;
+        setMessage(`Tem ${faltam} tema(s) em branco ou inválido — aperta STOP de novo pra confirmar mesmo assim.`, "bad");
+        inputs.forEach((_, ix) => paintRow(ix));
+        return;
+      }
     }
-  }, 90);
+    finish(false);
+  });
+  function tick() {
+    if (over || current.won) { clearInterval(timerId); return; }
+    const elapsed = (Date.now() - startedAt) / 1000;
+    left = Math.max(0, Math.ceil(data.seconds - elapsed));
+    clock.textContent = `◷ ${left}s`;
+    clock.classList.toggle("urgent", left <= 10);
+    timeFill.style.width = `${Math.max(0, (left / data.seconds) * 100)}%`;
+    if (competitivo) {
+      const feitas = gatoRespondidos();
+      catPaws.innerHTML = data.temas.map((_, i) => `<span class="${i < feitas ? "paw-on" : "paw-off"}">${PAW_SVG}</span>`).join("");
+      catCount.textContent = `${feitas} de ${data.temas.length}`;
+      catFill.style.width = `${(feitas / data.temas.length) * 100}%`;
+      catWarn.textContent = feitas >= data.temas.length - 1 ? "Ele está quase terminando — grita STOP!" : "";
+      if (feitas >= data.temas.length) { finish(true); return; }
+    }
+    if (left <= 0) finish(true);
+  }
+  // animação do sorteio: letra desacelerando na bolinha + temas um a um
+  const LETRAS = cfg.letras.split("");
+  let spins = 0;
+  setMessage("Sorteando a letra e os temas…");
+  (function spin() {
+    letterEl.textContent = LETRAS[Math.floor(Math.random() * LETRAS.length)];
+    spins++;
+    if (spins >= 18) {
+      letterEl.textContent = data.letter;
+      letterEl.classList.remove("spinning"); letterEl.classList.add("landed");
+      tudoEl.textContent = `TUDO COM A LETRA ${data.letter}!`;
+      const rowEls = rows.querySelectorAll(".adedonha-row");
+      rowEls.forEach((row, i) => setTimeout(() => {
+        row.classList.remove("reveal-hidden"); row.classList.add("reveal");
+        if (i === rowEls.length - 1) {
+          inputs.forEach((inp) => { inp.disabled = false; });
+          stopBtn.disabled = false;
+          setMessage(`Letra ${data.letter}! Valendo!`, "good");
+          startedAt = Date.now();
+          timerId = setInterval(tick, 250); tick();
+          if (inputs[0]) inputs[0].focus();
+        }
+      }, 220 * (i + 1)));
+      return;
+    }
+    setTimeout(spin, 45 + spins * spins * 1.6); // desacelera
+  })();
   current.api = {
     check() {
-      const validas = inputs.filter((i, ix) => adedonhaValida(i.value, data.letter, data.temas[ix])).length;
-      setMessage(`${validas} de ${data.temas.length} temas válidos com a letra ${data.letter} ✋`,
-                 validas === data.temas.length ? "good" : "");
+      inputs.forEach((_, ix) => paintRow(ix)); paintCount();
+      const n = validCount();
+      setMessage(`${n} de ${data.temas.length} temas válidos com a letra ${data.letter}`,
+                 n === data.temas.length ? "good" : "");
     },
     hint() {
-      const i = inputs.findIndex((inp, ix) => !adedonhaValida(inp.value, data.letter, data.temas[ix]));
-      if (i >= 0) { inputs[i].focus(); setMessage(`Diquinha: pensa em algo com ${data.letter} pra “${data.temas[i]}” ♡`); }
-      else setMessage("Tudo preenchido — aperta STOP! ✋", "good");
+      const ix = inputs.findIndex((inp, i) => adedonhaMotivo(inp.value, data.letter, data.temas[i]));
+      if (ix < 0) { setMessage("Tudo preenchido — aperta STOP!"); return; }
+      const usadas = inputs.map((i) => i.value).concat(Object.values(plano.respostas));
+      const resp = adedonhaRespostaBanco(data.temas[ix], data.letter, usadas);
+      if (!resp) { inputs[ix].focus(); setMessage(`Diquinha: pensa em algo com ${data.letter} pra “${data.temas[ix]}” ♡`); return; }
+      inputs[ix].value = resp; dicas[ix] = true;
+      paintRow(ix); paintCount();
+      setMessage(`Diquinha preenchida em “${data.temas[ix]}” — vale 5 pts ♡`);
     },
-    erase() { inputs.forEach((i) => { i.value = ""; i.dispatchEvent(new Event("input")); }); },
+    erase() { inputs.forEach((inp, ix) => { inp.value = ""; dicas[ix] = false; paintRow(ix); }); paintCount(); },
   };
 };
 
