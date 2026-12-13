@@ -2446,6 +2446,8 @@ BUILDERS.bingo = function (level) {
 /* ---------- Adedonha ---------- */
 BUILDERS.adedonha = function (level) {
   const data = generateAdedonha(level);
+  const ritmoMult = { normal: 1, competitivo: 0.4 }[localStorage.getItem("gatexAdedonhaRitmo") || "normal"] || 1;
+  data.seconds = Math.max(15, Math.round(data.seconds * ritmoMult));
   let left = data.seconds, over = false, timerId = null;
   const board = el("div", "adedonha-board");
   const top = el("div", "adedonha-top");
@@ -2454,6 +2456,19 @@ BUILDERS.adedonha = function (level) {
   const clock = el("div", "adedonha-clock", `⏱ ${left}s`);
   top.appendChild(clock);
   board.appendChild(top);
+  const ritmoAtual = localStorage.getItem("gatexAdedonhaRitmo") || "normal";
+  const ritmoRow = el("div", "adedonha-ritmo");
+  ritmoRow.appendChild(el("span", null, "Ritmo do gatinho:"));
+  [["normal", "🐾 Normal"], ["competitivo", "⚡ Competitivo"]].forEach(([id, label]) => {
+    const b = el("button", "adedonha-ritmo-btn" + (ritmoAtual === id ? " active" : ""), label);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      localStorage.setItem("gatexAdedonhaRitmo", id);
+      startGame("adedonha", level);
+    });
+    ritmoRow.appendChild(b);
+  });
+  board.appendChild(ritmoRow);
   const catBarWrap = el("div", "adedonha-catbar-wrap");
   catBarWrap.appendChild(el("span", null, "🐾 gatinho"));
   const catBar = el("div", "adedonha-catbar");
@@ -2525,15 +2540,21 @@ BUILDERS.adedonha = function (level) {
       conf.appendChild(row);
     });
     board.appendChild(conf);
-    const confTexto = [...conf.querySelectorAll(".adedonha-confere-row")].map((r) => r.textContent).join("\n");
-    if (!byKitty && validas === data.temas.length) {
-      winGame(`STOP! Você preencheu os ${data.temas.length} temas com a letra ${data.letter} e fez ${pontos} pontos, antes do gatinho! ✋★`, confTexto);
-    } else if (!byKitty && validas >= Math.ceil(data.temas.length / 2)) {
-      winGame(`STOP! ${validas} de ${data.temas.length} temas válidos com a letra ${data.letter} — ${pontos} pontos! ✋`, confTexto);
-    } else {
-      loseGame(byKitty ? "O gatinho gritou STOP primeiro! 🐾" : "Quase! Faltaram temas válidos.",
-               `${validas} de ${data.temas.length} temas com a letra ${data.letter} · ${pontos} pontos\n` + confTexto);
-    }
+    setMessage("STOP! Conferindo as respostas… ✋", "good");
+    conf.scrollIntoView({ behavior: "smooth", block: "center" });
+    const continuar = el("button", "btn adedonha-stop", "Continuar ★");
+    continuar.type = "button";
+    conf.appendChild(continuar);
+    continuar.addEventListener("click", () => {
+      if (!byKitty && validas === data.temas.length) {
+        winGame(`STOP! Você preencheu os ${data.temas.length} temas com a letra ${data.letter} e fez ${pontos} pontos, antes do gatinho! ✋★`);
+      } else if (!byKitty && validas >= Math.ceil(data.temas.length / 2)) {
+        winGame(`STOP! ${validas} de ${data.temas.length} temas válidos com a letra ${data.letter} — ${pontos} pontos! ✋`);
+      } else {
+        loseGame(byKitty ? "O gatinho gritou STOP primeiro! 🐾" : "Quase! Faltaram temas válidos.",
+                 `${validas} de ${data.temas.length} temas com a letra ${data.letter} · ${pontos} pontos`);
+      }
+    });
   }
   stopBtn.addEventListener("click", () => finish(false));
   function startTimer() {
