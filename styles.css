@@ -341,3 +341,11 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 .adedonha-mark.ok{color:#2f9e6e}.adedonha-mark.bad{color:#e11d63}
 .adedonha-stop{display:block;margin:16px auto 0;background:#e05a8a;color:#fff;border:none;border-radius:999px;padding:12px 38px;font-family:"Baloo 2",sans-serif;font-size:1.3rem;font-weight:800;cursor:pointer}
 .adedonha-stop:disabled{opacity:.5}
+
+.adedonha-letter.spinning{animation:adedonha-spin .18s linear infinite}
+.adedonha-letter.landed{animation:adedonha-land .5s ease}
+@keyframes adedonha-spin{0%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.08)}100%{transform:rotate(-6deg) scale(1)}}
+@keyframes adedonha-land{0%{transform:scale(1.35)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+.adedonha-row.reveal-hidden{opacity:0;transform:translateY(14px) scale(.97)}
+.adedonha-row.reveal{animation:adedonha-reveal .45s ease both}
+@keyframes adedonha-reveal{0%{opacity:0;transform:translateY(14px) scale(.97)}60%{opacity:1;transform:translateY(-3px) scale(1.02)}100%{opacity:1;transform:none}}

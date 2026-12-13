@@ -712,7 +712,37 @@ const ADEDONHA_TEMAS = [
     "Cor",
     "Objeto",
     "Profissão",
-    "Comida"
+    "Comida",
+    "Minha mãe é",
+    "Minha sogra é",
+    "Meu pai é",
+    "Minha avó é",
+    "Meu ex é",
+    "Minha vizinha é",
+    "Coisa que só brasileiro entende",
+    "Nome de grupo de WhatsApp da família",
+    "Desculpa pra faltar no trabalho",
+    "Coisa que tem na casa da vó",
+    "Frase de tia no Natal",
+    "Apelido carinhoso pra namorado(a)",
+    "Coisa que eu faço escondida da minha mãe",
+    "Mentira que todo mundo já contou",
+    "Coisa de quem mora sozinho",
+    "Motivo pra cancelar o rolê",
+    "Coisa que dá gastura",
+    "Nome de pet de rico",
+    "Nome de pet de pobre",
+    "Coisa que tem no carro do brasileiro",
+    "Frase de motorista de ônibus",
+    "Coisa que só tem no Brasil",
+    "Motivo pra chorar no banho",
+    "Coisa que eu queria desver",
+    "Talento inútil",
+    "Coisa que me faz perder a paciência",
+    "Nome de banda de forró",
+    "Coisa que tem na feira",
+    "Frase pra terminar namoro",
+    "Coisa que a gente guarda e nunca usa"
 ];
 function generateAdedonha(level) {
   const cfg = { mfacil: [4, 120], facil: [5, 90], medio: [6, 75], dificil: [7, 60], expert: [8, 45] }[level];
@@ -2381,7 +2411,8 @@ BUILDERS.adedonha = function (level) {
   let left = data.seconds, over = false, timerId = null;
   const board = el("div", "adedonha-board");
   const top = el("div", "adedonha-top");
-  top.appendChild(el("div", "adedonha-letter", data.letter));
+  const letterEl = el("div", "adedonha-letter spinning", "?");
+  top.appendChild(letterEl);
   const clock = el("div", "adedonha-clock", `⏱ ${left}s`);
   top.appendChild(clock);
   board.appendChild(top);
@@ -2395,12 +2426,13 @@ BUILDERS.adedonha = function (level) {
   const rows = el("div", "adedonha-rows");
   board.appendChild(rows);
   const inputs = data.temas.map((tema) => {
-    const row = el("label", "adedonha-row");
+    const row = el("label", "adedonha-row reveal-hidden");
     row.appendChild(el("span", "adedonha-tema", tema));
     const input = el("input", "adedonha-input");
     input.type = "text";
     input.placeholder = `começa com ${data.letter}…`;
     input.autocomplete = "off";
+    input.disabled = true;
     row.appendChild(input);
     const mark = el("span", "adedonha-mark", "");
     row.appendChild(mark);
@@ -2415,6 +2447,7 @@ BUILDERS.adedonha = function (level) {
   });
   const stopBtn = el("button", "btn adedonha-stop", "STOP! ✋");
   stopBtn.type = "button";
+  stopBtn.disabled = true;
   board.appendChild(stopBtn);
   $("boardWrap").appendChild(board);
   const side = el("div", "panel");
@@ -2440,6 +2473,7 @@ BUILDERS.adedonha = function (level) {
     }
   }
   stopBtn.addEventListener("click", () => finish(false));
+  function startTimer() {
   timerId = setInterval(() => {
     if (over || current.won) { clearInterval(timerId); return; }
     left -= 1;
@@ -2448,6 +2482,35 @@ BUILDERS.adedonha = function (level) {
     if (left <= 10) clock.classList.add("urgent");
     if (left <= 0) finish(true);
   }, 1000);
+  }
+  // animação do sorteio: letra girando + temas aparecendo um a um
+  const LETRAS = "ABCDEFGHILMNOPRSTV".split("");
+  let spins = 0;
+  setMessage("Sorteando a letra e os temas… ✋");
+  const spinId = setInterval(() => {
+    letterEl.textContent = LETRAS[Math.floor(Math.random() * LETRAS.length)];
+    spins += 1;
+    if (spins >= 16) {
+      clearInterval(spinId);
+      letterEl.textContent = data.letter;
+      letterEl.classList.remove("spinning");
+      letterEl.classList.add("landed");
+      const rowEls = rows.querySelectorAll(".adedonha-row");
+      rowEls.forEach((row, i) => {
+        setTimeout(() => {
+          row.classList.remove("reveal-hidden");
+          row.classList.add("reveal");
+          if (i === rowEls.length - 1) {
+            inputs.forEach((inp) => { inp.disabled = false; });
+            stopBtn.disabled = false;
+            setMessage(`Letra ${data.letter}! Valendo! ✋`, "good");
+            startTimer();
+            if (inputs[0]) inputs[0].focus();
+          }
+        }, 220 * (i + 1));
+      });
+    }
+  }, 90);
   current.api = {
     check() {
       const validas = inputs.filter((i) => adedonhaValida(i.value, data.letter)).length;
@@ -2461,7 +2524,6 @@ BUILDERS.adedonha = function (level) {
     },
     erase() { inputs.forEach((i) => { i.value = ""; i.dispatchEvent(new Event("input")); }); },
   };
-  setTimeout(() => inputs[0] && inputs[0].focus(), 50);
 };
 
 /* ================= ligação da interface ================= */
