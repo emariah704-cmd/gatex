@@ -750,10 +750,20 @@ function generateAdedonha(level) {
   const temas = shuffle(ADEDONHA_TEMAS).slice(0, cfg[0]);
   return { letter, temas, seconds: cfg[1] };
 }
-function adedonhaValida(resposta, letter) {
+const ADEDONHA_ANIMAIS = ["PIOLHO","PULGA","CACHORRO","GATO","CAVALO","VACA","PORCO","GALINHA","PATO","PEIXE","COBRA","ARANHA","FORMIGA","MOSCA","MOSQUITO","BARATA","RATO","LEAO","TIGRE","ELEFANTE","GIRAFA","MACACO","URSO","LOBO","RAPOSA","COELHO","TARTARUGA","SAPO","PASSARO","BORBOLETA","ABELHA","CARAMUJO","MINHOCA","LAGARTO","JACARE","BALEIA","TUBARAO","POLVO","CARANGUEJO","PINGUIM","CORUJA","AGUIA","POMBO","PERU","OVELHA","CABRA","BURRO","ZEBRA","HIPOPOTAMO","RINOCERONTE","PANDA","KOALA","CANGURU"];
+function adedonhaValida(resposta, letter, tema) {
   const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
   const r = norm(resposta || "");
-  return r.length >= 2 && r[0] === letter;
+  if (r.length < 3 || r[0] !== letter) return false;
+  if (!/[AEIOU]/.test(r)) return false; // teclado amassado
+  const t = norm(tema || "");
+  // "tem na bolsa/cozinha/geladeira..." não aceita bicho (piolho na bolsa não vale!)
+  if (/^TEM N[AO]/.test(t) && ADEDONHA_ANIMAIS.includes(r.split(" ")[0])) return false;
+  if (t === "ANIMAL" && !ADEDONHA_ANIMAIS.some((a) => r.startsWith(a))) {
+    // animal fora da lista conhecida: aceita só se parecer nome de bicho (terminações comuns)
+    if (!/(INHO|INHA|AO|EIRO|EIRA)$/.test(r)) return false;
+  }
+  return true;
 }
 
 /* exporta a lógica pura para testes em Node */
@@ -2438,7 +2448,7 @@ BUILDERS.adedonha = function (level) {
     row.appendChild(mark);
     rows.appendChild(row);
     input.addEventListener("input", () => {
-      const ok = adedonhaValida(input.value, data.letter);
+      const ok = adedonhaValida(input.value, data.letter, tema);
       mark.textContent = input.value.trim() ? (ok ? "✓" : "✕") : "";
       mark.className = "adedonha-mark " + (ok ? "ok" : "bad");
       row.classList.toggle("filled", ok);
@@ -2461,7 +2471,14 @@ BUILDERS.adedonha = function (level) {
     clearInterval(timerId);
     inputs.forEach((i) => { i.disabled = true; });
     stopBtn.disabled = true;
-    const validas = inputs.filter((i) => adedonhaValida(i.value, data.letter)).length;
+    const seen = new Set();
+    const validas = inputs.filter((i, ix) => {
+      if (!adedonhaValida(i.value, data.letter, data.temas[ix])) return false;
+      const k = i.value.trim().toUpperCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    }).length;
     const pontos = validas * 10 + (byKitty ? 0 : left);
     if (!byKitty && validas === data.temas.length) {
       winGame(`STOP! Você preencheu os ${data.temas.length} temas com a letra ${data.letter} e fez ${pontos} pontos, antes do gatinho! ✋★`);
@@ -2513,12 +2530,12 @@ BUILDERS.adedonha = function (level) {
   }, 90);
   current.api = {
     check() {
-      const validas = inputs.filter((i) => adedonhaValida(i.value, data.letter)).length;
+      const validas = inputs.filter((i, ix) => adedonhaValida(i.value, data.letter, data.temas[ix])).length;
       setMessage(`${validas} de ${data.temas.length} temas válidos com a letra ${data.letter} ✋`,
                  validas === data.temas.length ? "good" : "");
     },
     hint() {
-      const i = inputs.findIndex((inp) => !adedonhaValida(inp.value, data.letter));
+      const i = inputs.findIndex((inp, ix) => !adedonhaValida(inp.value, data.letter, data.temas[ix]));
       if (i >= 0) { inputs[i].focus(); setMessage(`Diquinha: pensa em algo com ${data.letter} pra “${data.temas[i]}” ♡`); }
       else setMessage("Tudo preenchido — aperta STOP! ✋", "good");
     },
