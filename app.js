@@ -759,6 +759,9 @@ function adedonhaValida(resposta, letter, tema) {
   const t = norm(tema || "");
   // "tem na bolsa/cozinha/geladeira..." não aceita bicho (piolho na bolsa não vale!)
   if (/^TEM N[AO]/.test(t) && ADEDONHA_ANIMAIS.includes(r.split(" ")[0])) return false;
+  // temas concretos (música, filme, cantor...) não aceitam substantivo comum solto: "coca" não é música
+  const COMUNS = ["COCA","CASA","CARRO","CACHORRO","GATO","COMIDA","CAFE","CERVEJA","CHOCOLATE","PAO","PIZZA","BANANA","MACA","AGUA","LEITE","QUEIJO","BOLO","MESA","CADEIRA","PORTA","JANELA","LIVRO","CELULAR","ROUPA","SAPATO","BOLA","FLOR","ARVORE","SOL","LUA","MAR","RIO","MONTANHA","PRAIA","ESCOLA","TRABALHO","DINHEIRO","AMOR","FELICIDADE"];
+  if (/(MUSICA|FILME|CANTOR|CELEBRIDADE|MARCA|PERSONAGEN|BANDA|SERIE)/.test(t) && COMUNS.includes(r)) return false;
   if (t === "ANIMAL" && !ADEDONHA_ANIMAIS.some((a) => r.startsWith(a))) {
     // animal fora da lista conhecida: aceita só se parecer nome de bicho (terminações comuns)
     if (!/(INHO|INHA|AO|EIRO|EIRA)$/.test(r)) return false;
