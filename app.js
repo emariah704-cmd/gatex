@@ -566,12 +566,38 @@ function generateEscada(level) {
   return { start: "GATO", target: "RATO", par: 2, bank };
 }
 
+
+/* ================= Bingo ================= */
+function generateBingo(level) {
+  const card = []; // 5x5, centro livre (0)
+  for (let c = 0; c < 5; c++) {
+    const pool = shuffle(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1)).slice(0, 5).sort((a, b) => a - b);
+    for (let r = 0; r < 5; r++) card[r * 5 + c] = pool[r];
+  }
+  card[12] = 0;
+  const goal = { mfacil: 1, facil: 1, medio: 2, dificil: 3, expert: 24 }[level];
+  let balls = shuffle(Array.from({ length: 75 }, (_, i) => i + 1));
+  if (level === "mfacil") { // sorteio generoso: quase só números da cartela no começo
+    const mine = card.filter((n) => n !== 0);
+    const others = balls.filter((n) => !mine.includes(n));
+    balls = [...shuffle([...mine, ...others.slice(0, 8)]), ...others.slice(8)];
+  }
+  return { card, goal, balls };
+}
+function bingoLines(marked) {
+  const lines = [];
+  for (let r = 0; r < 5; r++) lines.push([0,1,2,3,4].map((c) => r * 5 + c));
+  for (let c = 0; c < 5; c++) lines.push([0,1,2,3,4].map((r) => r * 5 + c));
+  lines.push([0,6,12,18,24], [4,8,12,16,20]);
+  return lines.filter((line) => line.every((i) => marked.has(i)));
+}
+
 /* exporta a lógica pura para testes em Node */
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { CROSS_BANK, SEARCH_THEMES, CRYPTO_PHRASES, generateCrossGrid, numberSlots,
     slotCells, generateWordSearch, generateNumerex, slotsFromPattern, generateSudoku,
     sudokuSolutions, sudokuValidComplete, generateCrypto, mastermindScore, generateSenha, stripAccents,
-    generateForca, generateAdivinha, scoreGuess, guessBank, generateEscada, escadaPath };
+    generateForca, generateAdivinha, scoreGuess, guessBank, generateEscada, escadaPath, generateBingo, bingoLines };
 }
 
 /* ================= progresso salvo no aparelho ================= */
@@ -669,6 +695,9 @@ const GAMES = {
   escada:    { icon: "↗", name: "Escada de Palavras", page: 40, color: "#2f9e6e",
                tagline: "Troque uma letra por vez até chegar lá",
                howto: "Comece na primeira palavra e chegue na palavra-alvo trocando só uma letra por vez — cada degrau precisa ser uma palavra de verdade. Ex.: GATO → PATO → RATO." },
+  bingo:     { icon: "●", name: "Bingo", page: 44, color: "#e05a8a",
+               tagline: "Sorteie as bolinhas e marque sua cartela",
+               howto: "Toque em Sortear bolinha e, se o número estiver na sua cartela, toque nele para marcar. Complete as linhas do nível para gritar BINGO! O centro ★ já vem marcado." },
 };
 
 /* ================= estado da tela ================= */
@@ -1980,6 +2009,133 @@ BUILDERS.escada = function (level) {
     },
     key(ch) { if (/^[A-Z]$/.test(ch)) typeKey(ch); else if (ch === "") typeKey(""); },
     erase() { typeKey(""); },
+  };
+  paint();
+};
+
+
+/* ---------- Bingo ---------- */
+BUILDERS.bingo = function (level) {
+  const data = generateBingo(level);
+  const called = [];
+  const marked = new Set([12]);
+  let over = false, autoId = null;
+  const goalText = data.goal >= 24 ? "cartela cheia" :
+    data.goal === 1 ? "1 linha completa" : `${data.goal} linhas completas`;
+  const board = el("div", "bingo-board");
+  const ballEl = el("div", "bingo-ball", "?");
+  board.appendChild(ballEl);
+  const goalEl = el("p", "bingo-goal", `Meta: ${goalText} · bolinhas sorteadas: 0`);
+  board.appendChild(goalEl);
+  const drawBtn = el("button", "btn btn-primary", "Sortear bolinha ●");
+  drawBtn.type = "button";
+  drawBtn.style.cssText = "display:block;margin:10px auto 6px";
+  board.appendChild(drawBtn);
+  const autoBtn = el("button", "btn", "▶ Sortear sozinho");
+  autoBtn.type = "button";
+  autoBtn.style.cssText = "display:block;margin:0 auto 12px";
+  board.appendChild(autoBtn);
+  const head = el("div", "bingo-head");
+  "BINGO".split("").forEach((ch) => head.appendChild(el("span", null, ch)));
+  board.appendChild(head);
+  const grid = el("div", "bingo-grid");
+  board.appendChild(grid);
+  $("boardWrap").appendChild(board);
+  const histPanel = el("div", "panel");
+  histPanel.appendChild(el("h4", null, "Bolinhas que já saíram"));
+  const histEl = el("div", "bingo-history");
+  histPanel.appendChild(histEl);
+  $("side").appendChild(histPanel);
+  const cellEls = [];
+  data.card.forEach((n, i) => {
+    const cell = el("button", "bingo-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : String(n));
+    cell.type = "button";
+    cell.addEventListener("click", () => tapCell(i));
+    cellEls.push(cell); grid.appendChild(cell);
+  });
+
+  function paint() {
+    const lines = bingoLines(marked);
+    const inLine = new Set(lines.flat());
+    cellEls.forEach((cell, i) => {
+      cell.classList.toggle("marked", marked.has(i));
+      cell.classList.toggle("in-line", inLine.has(i) && i !== 12);
+      cell.classList.toggle("called", i !== 12 && called.includes(data.card[i]) && !marked.has(i));
+    });
+    const last = called[called.length - 1];
+    ballEl.textContent = last ? String(last) : "?";
+    ballEl.classList.toggle("has-ball", !!last);
+    goalEl.textContent = `Meta: ${goalText} · linhas prontas: ${lines.length} · bolinhas sorteadas: ${called.length}`;
+    histEl.innerHTML = called.length
+      ? [...called].reverse().map((n) => `<span class="bingo-chip">${n}</span>`).join("")
+      : "<p>Nenhuma ainda. Toque em Sortear!</p>";
+    drawBtn.disabled = over;
+  }
+  function stopAuto() {
+    if (autoId) { clearInterval(autoId); autoId = null; autoBtn.textContent = "▶ Sortear sozinho"; }
+  }
+  function checkWin() {
+    const lines = bingoLines(marked);
+    const done = data.goal >= 24 ? marked.size >= 25 : lines.length >= data.goal;
+    if (done && !over) {
+      over = true; stopAuto(); paint();
+      winGame(`BINGO! Você completou ${goalText} com ${called.length} bolinhas sorteadas! ●★`);
+      return true;
+    }
+    return false;
+  }
+  function draw() {
+    if (over || current.won) return;
+    if (called.length >= 75) { stopAuto(); return; }
+    const n = data.balls[called.length];
+    called.push(n);
+    const idx = data.card.indexOf(n);
+    setMessage(idx >= 0 ? `Saiu o ${n}! Ele está na sua cartela — toca nele ●`
+                        : `Saiu o ${n}. Não está na cartela… próxima!`,
+               idx >= 0 ? "good" : "");
+    paint();
+  }
+  function tapCell(i) {
+    if (over || current.won || i === 12) return;
+    if (marked.has(i)) { marked.delete(i); paint(); return; }
+    if (!called.includes(data.card[i])) {
+      setMessage(`O ${data.card[i]} ainda não saiu — espera a bolinha dele ♡`, "bad");
+      cellEls[i].classList.remove("pulse"); void cellEls[i].offsetWidth;
+      cellEls[i].classList.add("pulse");
+      return;
+    }
+    marked.add(i);
+    if (!checkWin()) {
+      const lines = bingoLines(marked).length;
+      setMessage(lines ? `Marcado! Você já tem ${lines} linha(s) pronta(s) ★` : "Marcado! ●", "good");
+      paint();
+    }
+  }
+  drawBtn.addEventListener("click", draw);
+  autoBtn.addEventListener("click", () => {
+    if (autoId) { stopAuto(); return; }
+    autoBtn.textContent = "⏸ Pausar sorteio";
+    draw();
+    autoId = setInterval(draw, 2200);
+  });
+  current.api = {
+    check() {
+      const missing = data.card.filter((n, i) => i !== 12 && called.includes(n) && !marked.has(i));
+      setMessage(missing.length
+        ? `Você esqueceu de marcar: ${missing.join(", ")} ●`
+        : `Tudo marcado! Linhas prontas: ${bingoLines(marked).length} de ${data.goal >= 24 ? "cartela cheia" : data.goal}. ★`,
+        missing.length ? "bad" : "good");
+    },
+    hint() {
+      const missing = data.card.filter((n, i) => i !== 12 && called.includes(n) && !marked.has(i));
+      if (missing.length) {
+        const i = data.card.indexOf(missing[0]);
+        cellEls[i].classList.remove("pulse"); void cellEls[i].offsetWidth;
+        cellEls[i].classList.add("pulse");
+        setMessage(`Diquinha: o ${missing[0]} já saiu e está piscando na cartela ●`);
+      } else setMessage("Diquinha: sorteia a próxima bolinha e fica de olho na cartela ♡");
+    },
+    erase() { stopAuto(); setMessage("Sorteio pausado ♡"); },
   };
   paint();
 };
