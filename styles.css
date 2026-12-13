@@ -400,3 +400,11 @@ main{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top))
 .adedonha-pts.pts-10{background:#dcfce7;color:#15803d}
 .adedonha-pts.pts-5{background:#fef9c3;color:#a16207}
 .adedonha-pts.pts-0{background:#ffe4e6;color:#be123c}
+
+.bingo-cards-row{display:flex;gap:12px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.bingo-card-wrap{flex:0 0 auto;scroll-snap-align:start}
+.bingo-cards-row.n1{justify-content:center;overflow:visible}
+.bingo-cards-row.n2 .bingo-head,.bingo-cards-row.n2 .bingo-grid{grid-template-columns:repeat(5,38px)}
+.bingo-cards-row.n2 .bingo-cell{width:38px;height:38px;font-size:1rem}
+.bingo-cards-row.n3 .bingo-head,.bingo-cards-row.n3 .bingo-grid{grid-template-columns:repeat(5,36px)}
+.bingo-cards-row.n3 .bingo-cell{width:36px;height:36px;font-size:.95rem}

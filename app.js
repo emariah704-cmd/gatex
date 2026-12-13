@@ -1039,12 +1039,49 @@ function adedonhaBanco(tema, letter){
   if (/(FILME)/.test(t)) return ({A:"Auto da compadecida",B:"Bacurau",C:"Central do Brasil",D:"Divertida mente",E:"Encanto",F:"Frozen",G:"Gente grande",H:"Harry Potter",I:"Interestelar",J:"Jumanji",L:"Lilo e Stitch",M:"Moana",N:"Nemo",O:"O rei leão",P:"Procurando Nemo",Q:"Quatro casamentos e um funeral",R:"Ratatouille",S:"Shrek",T:"Titanic",U:"Up altas aventuras",V:"Vida de inseto",X:"X-Men",Z:"Zootopia"})[letter]||"";
   return "";
 }
+
+const ADEDONHA_TEMA_PALAVRAS = [
+ [/\bRICA\b|\bRICO\b|MILHAO|LUXO|CHIQUE/, "DINHEIRO SALARIO PIX AR CONDICIONADO VIAGEM HOTEL ROUPA NOVA MESA POSTA ACAI"],
+ [/SIGILO|ESCONDID|NEGO/, "SEGREDO FOFOCA CELULAR MENSAGEM AUDIO LER ESQUECER FINGIR"],
+ [/DESVIO|CRIME|JULGO|ARREPENDI|FLOPAD/, "MENTIR FURAR FILA ATRASAR CULPAR ESQUECER FINGIR ROUBAR BATATA"],
+ [/CONSTRANGEDOR|VERGONHA|PERRengue/i, "VERGONHA CAIR TROPECAR ORELHA QUENTE FALAR SOZINHA FOTO TREMIDA"],
+ [/BBB|CHURRASCO|CRUSH|NAMORO|CASAL/, "NAMORO PAR ROLÊ ROLE FESTA BEIJO ABRACO AMIGO"],
+ [/PRESENTE|AMIGO DA ONCA/, "PRESENTE MEIA CANECA LIVRO REPETIDO"],
+ [/\bMAE\b|VIZINHA|SOGRA|\bPAI\b|\bAVO\b|\bEX\b/, "MAE TIA VIZINHO FAMILIA HISTORIA"],
+ [/TERAPIA|CHORAR|MEDO|ALERGIA|IRRACIONAIS/, "CHORAR MEDO BARATA ANSIEDADE TRISTEZA VERGONHA"],
+ [/VELORIO/, "SENTIMENTOS ABRACO SILENCIO"],
+ [/POBRE|GAMBIARRA|BRASILEIRO|BRASIL/, "MIOJO PIX ONIBUS FILA FEIRA POTE SORVETE FEIJAO"],
+ [/NATAL|PAPAI NOEL/, "NATAL PRESENTE CEIA FAMILIA PERU"],
+ [/ESCOLA|CURRICULO|HABILIDADE/, "ESTUDAR PROVA LIVRO LER ESCREVER"],
+ [/TIKTOKER|ADOLESCENTE/, "CELULAR INTERNET FOTO VIDEO DANCAR"],
+ [/GELADEIRA|COZINHA|BOLSA|CASA DA VO/, "GELADEIRA COMIDA BOLO CAFE"],
+ [/PRAZER|QUERIA AGORA|SONHO/, "DOCE COCHILO BANHO ABRACO CAFE BOLO SORVETE"],
+ [/SUPER PODER/, "VOAR INVISIVEL TELETRANSPORTE"],
+ [/DESCULPA|FALTAR/, "ATRASAR TRANSITO DESPERTADOR DOENTE"],
+ [/FESTA JUNINA/, "FESTA JUNINA PAMONHA FOGUEIRA QUADRILHA"],
+ [/INFANCIA/, "DESENHO BRINCAR ESCOLA DOCE"],
+ [/TAREFA|ODEIO/, "LOUCA LAVAR FILA TRABALHO ACORDAR"],
+ [/BARraco/i, "BRIGAR GRITAR VIZINHO"],
+ [/TODO MUNDO GOSTA|ENJOOU/, "MUSICA FILME SERIE"],
+ [/CAFON/, "ROUPA MUSICA FESTA"],
+ [/ATIVIDADE FISICA/, "CORRER ACADEMIA DANCAR NADAR"],
+ [/FRASE/, "MAE FALAR DIZER"],
+ [/MANIA/, "GUARDAR CONFERIR LAVAR ORGANIZAR"],
+];
+function adedonhaCombinaTema(frase, tema){
+  const f=adedonhaNorm(frase), t=adedonhaNorm(tema);
+  if (/^(MINHA|MEU) .* E$/.test(t) || /ALERGIA|COMIDAS|TODO NATAL|FESTA JUNINA TEM|TEM NA FESTA/.test(t)) return false;
+  for (const [re, palavras] of ADEDONHA_TEMA_PALAVRAS){
+    if (re.test(t)) return palavras.split(" ").some(p=>new RegExp("(^| )"+adedonhaNorm(p)+"( |$)").test(f));
+  }
+  return false; // sem certeza de que combina, o gatinho deixa em branco
+}
 function adedonhaRespostaBanco(tema, letter, usadas){
   const usadasNorm=new Set((usadas||[]).map(adedonhaNorm));
   const direta=adedonhaBanco(tema,letter);
   if (direta && adedonhaValida(direta,letter,tema) && !usadasNorm.has(adedonhaNorm(direta))) return direta;
   const frases=shuffle([...(ADEDONHA_GATO_FRASES[letter]||[])]);
-  for (const f of frases){ if (adedonhaValida(f,letter,tema) && !usadasNorm.has(adedonhaNorm(f))) return f; }
+  for (const f of frases){ if (adedonhaValida(f,letter,tema) && adedonhaCombinaTema(f,tema) && !usadasNorm.has(adedonhaNorm(f))) return f; }
   return direta && adedonhaValida(direta,letter,tema) ? direta : "";
 }
 function adedonhaGatoPlano(data, level, competitivo){
@@ -2561,15 +2598,19 @@ BUILDERS.bingo = function (level) {
   board.appendChild(autoBtn);
 
   const myGrids = [];
+  const cardsRow = el("div", "bingo-cards-row n" + data.cards.length);
+  board.appendChild(cardsRow);
   data.cards.forEach((card, ci) => {
-    if (data.cards.length > 1) board.appendChild(el("p", "bingo-card-title", `Minha cartela ${ci + 1}`));
+    const wrap = el("div", "bingo-card-wrap");
+    cardsRow.appendChild(wrap);
+    if (data.cards.length > 1) wrap.appendChild(el("p", "bingo-card-title", `Minha cartela ${ci + 1}`));
     if (prefs.mode === "numeros") {
       const head = el("div", "bingo-head" + (prefs.big ? " big" : ""));
       "BINGO".split("").forEach((ch) => head.appendChild(el("span", null, ch)));
-      board.appendChild(head);
+      wrap.appendChild(head);
     }
     const grid = el("div", "bingo-grid" + (prefs.big ? " big" : ""));
-    board.appendChild(grid);
+    wrap.appendChild(grid);
     const cells = [];
     card.forEach((item, i) => {
       const cell = el("button", "bingo-cell" + (i === 12 ? " free marked" : ""), i === 12 ? "★" : item);
